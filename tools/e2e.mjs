@@ -94,7 +94,7 @@ const screen = () => p.evaluate(() => document.querySelector('#viewport .layer:l
 // clic por texto o aria-label dentro de la capa visible
 const tap = async (q) => {
   // al terminar su primer día sin firma, Teodoro lo invita a firmar su compromiso: si la prueba busca otra cosa, se cierra (lo firma después)
-  if ((await screen()) === 'cartaSecreta' && !/carta|compromiso/i.test(q)) { await p.evaluate(() => document.querySelector('#viewport .layer:last-child [aria-label="Cerrar"]')?.click()); await p.waitForTimeout(1000); }
+  if ((await screen()) === 'cartaSecreta' && !/carta|letter|compromiso|commitment/i.test(q)) { await p.evaluate(() => document.querySelector('#viewport .layer:last-child [aria-label="Cerrar"]')?.click()); await p.waitForTimeout(1000); }
   const ok = await p.evaluate((q) => {
     const L = document.querySelector('#viewport .layer:last-child');
     const norm = s => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();

@@ -27,7 +27,7 @@ export const diasPendientes = () => { const p = []; for (let n = 1; n <= 26; n++
 /** Estado del ícono de arriba: oculto (aún no llega el día 26) · firmar · faltan · lista · abierta. */
 export function estadoCarta() {
   const c = C();
-  if (!c.vista && !c.firma) return 'oculto'; // existe desde que la firma (compromiso al unirse) o desde el día 26
+  if (!c.vista && !c.firma) return vistos() >= 1 ? 'firmar' : 'oculto'; // aparece al terminar su primer día: si no ha firmado el compromiso, lo invita a firmarlo
   if (c.abierta) return 'abierta';
   if (seAbre()) return 'lista';
   return c.firma ? 'faltan' : 'firmar';
@@ -176,6 +176,8 @@ export function abrirCarta(anim = 'fade', opts = {}, params = {}) {
   if (!c.vista) precargarCarta(); // la carta sorpresa viene: que Teodoro y el fondo estén bajados
   else if (seAbre() && !c.abierta) precargarCierre(); // la sorpresa viene: la entrega al Niño y su fondo
   // el día 26 Teodoro trae la carta (la primera vez); si ya la firmó al unirse, desde ahí la ve
+  // antes del día 26 y sin firma: tocarla en el mapa abre la invitación de Teodoro a firmar el compromiso
+  if (!c.vista && !c.firma && !params.nochebuena && !contentDone(26)) return go('cartaSecreta', { ...params, compromiso: true }, anim, opts);
   if (!c.vista && (!c.firma || params.nochebuena)) return go('cartaSecreta', params, anim, opts);
   if (!seAbre()) return go(c.firma ? 'cartaGuardada' : 'cartaFirma', params, anim, opts); // bloqueada (o le falta firmar)
   if (!c.firma && !c.saltoFirma) return go('cartaFirma', { ...params, antesDeAbrir: true }, anim, opts);
