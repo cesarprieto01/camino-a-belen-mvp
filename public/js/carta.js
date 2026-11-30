@@ -19,6 +19,9 @@ const C = () => (S.carta ||= { vista: false, firma: null, color: 1, firmadaDia: 
 // La carta se revela al completar los 26 días del reto (o desde el 7 de enero con lo que haya hecho). Es la regla del diseño actual:
 // Rodrigo pidió «Completa al menos X días»; si el umbral cambia, se ajusta solo aquí (POR CONFIRMAR, 24-nov)
 export const DIAS_PARA_ABRIR = 26;
+/** El compromiso: Teodoro trae la carta al terminar el día 7 (César, 30-nov; antes era el primer día). Si empezó tarde, al terminar su primer cuento desde el 7. */
+export const DIA_COMPROMISO = 7;
+const llegoCompromiso = () => { if (C().compromisoVisto) return true; for (let n = DIA_COMPROMISO; n <= 26; n++) if (contentDone(n)) return true; return false; };
 const completa = () => vistos() >= DIAS_PARA_ABRIR;
 /** Desde el 7 de enero la carta se abre con lo que haya hecho: nadie pierde la carta que firmó. */
 const seAbre = () => completa() || fase() === 'recuerdo';
@@ -27,7 +30,7 @@ export const diasPendientes = () => { const p = []; for (let n = 1; n <= 26; n++
 /** Estado del ícono de arriba: oculto (aún no llega el día 26) · firmar · faltan · lista · abierta. */
 export function estadoCarta() {
   const c = C();
-  if (!c.vista && !c.firma) return vistos() >= 1 ? 'firmar' : 'oculto'; // aparece al terminar su primer día: si no ha firmado el compromiso, lo invita a firmarlo
+  if (!c.vista && !c.firma) return llegoCompromiso() ? 'firmar' : 'oculto'; // aparece cuando Teodoro la trae (día 7): si no ha firmado el compromiso, lo invita a firmarlo
   if (c.abierta) return 'abierta';
   if (seAbre()) return 'lista';
   return c.firma ? 'faltan' : 'firmar';
@@ -43,7 +46,7 @@ const TXT = {
     guardadaT: '¡Desbloquea tu sorpresa!', guardadaSub: k => k === 1 ? '¡Ya casi llegas a Belén!' : 'Cada día te acerca a Belén', volverMapa: 'Volver al mapa',
     candado: 'Podrás revelarla al completar el reto de Adviento', revisarT: '¡Completaste el camino!', revisarSub: 'Esta es la carta que firmaste. ¿Vamos a entregársela a Jesús?', siguiente: 'Siguiente', verCarta: 'Ver mi carta',
     invita: ['Teodoro te invita', 'a caminar hasta Belén'], firmarCompromiso: 'Firmar mi compromiso',
-    compromisoT: () => '¡Firma tu compromiso!', compromisoSub: 'Caminaremos juntos los 26 días hasta Belén', tratoT: n => `¡Trato hecho, ${n}!`, tratoS: 'Este es nuestro compromiso: caminar juntos hasta Belén. Al final te espera una sorpresa.',
+    compromisoT: () => '¡Firma tu compromiso!', compromisoSub: 'Caminaremos juntos hasta Belén', tratoT: n => `¡Trato hecho, ${n}!`, tratoS: 'Este es nuestro compromiso: caminar juntos hasta Belén. Al final te espera una sorpresa.',
     faltanKicker: k => k === 1 ? '✦ TE FALTA 1 DÍA ✦' : `✦ TE FALTAN ${k} DÍAS ✦`, preparando: 'Preparando…',
     seguir: n => `Ir al día ${n}`, mas: k => `+${k}`,
     logro: n => `¡Lo lograste, ${n}!`, logroSub: d => `Caminaste los ${d} días con Teodoro`,
@@ -73,7 +76,7 @@ const TXT = {
     guardadaT: 'Unlock your surprise!', guardadaSub: k => k === 1 ? 'You’re almost in Bethlehem!' : 'Every day brings you closer to Bethlehem', volverMapa: 'Back to the map',
     candado: 'You can reveal it when you complete the Advent challenge', revisarT: 'You finished the journey!', revisarSub: 'This is the letter you signed. Ready to give it to Jesus?', siguiente: 'Next', verCarta: 'See my letter',
     invita: ['Theodore invites you', 'to walk to Bethlehem'], firmarCompromiso: 'Sign my promise',
-    compromisoT: () => 'Sign your promise!', compromisoSub: 'We’ll walk together all 26 days to Bethlehem', tratoT: n => `It’s a deal, ${n}!`, tratoS: 'This is our promise: to walk together to Bethlehem. A surprise is waiting for you at the end.',
+    compromisoT: () => 'Sign your promise!', compromisoSub: 'We’ll walk together to Bethlehem', tratoT: n => `It’s a deal, ${n}!`, tratoS: 'This is our promise: to walk together to Bethlehem. A surprise is waiting for you at the end.',
     faltanKicker: k => k === 1 ? '✦ 1 DAY LEFT TO FINISH ✦' : `✦ ${k} DAYS LEFT TO FINISH ✦`, preparando: 'Getting it ready…',
     seguir: n => `Go to day ${n}`, mas: k => `+${k}`,
     logro: n => `You did it, ${n}!`, logroSub: d => `You walked all ${d} days with Theodore`,
@@ -177,7 +180,7 @@ export function abrirCarta(anim = 'fade', opts = {}, params = {}) {
   else if (seAbre() && !c.abierta) precargarCierre(); // la sorpresa viene: la entrega al Niño y su fondo
   // el día 26 Teodoro trae la carta (la primera vez); si ya la firmó al unirse, desde ahí la ve
   // antes del día 26 y sin firma: tocarla en el mapa abre la invitación de Teodoro a firmar el compromiso
-  if (!c.vista && !c.firma && !params.nochebuena && !contentDone(26)) return go('cartaSecreta', { ...params, compromiso: true }, anim, opts);
+  if (!c.vista && !c.firma && !params.nochebuena && !contentDone(26) && llegoCompromiso()) return go('cartaSecreta', { ...params, compromiso: true }, anim, opts);
   if (!c.vista && (!c.firma || params.nochebuena)) return go('cartaSecreta', params, anim, opts);
   if (!seAbre()) return go(c.firma ? 'cartaGuardada' : 'cartaFirma', params, anim, opts); // bloqueada (o le falta firmar)
   if (!c.firma && !c.saltoFirma) return go('cartaFirma', { ...params, antesDeAbrir: true }, anim, opts);
@@ -189,8 +192,8 @@ export function abrirCarta(anim = 'fade', opts = {}, params = {}) {
  *  cuando el día termina de verdad, el desvío entra al final. Si no era el último, «¡Uno menos!». true = ya navegó. */
 export function trasCuento(n) {
   const c = C();
-  // su primer día (1–25, sin la casa del intro): al terminarlo Teodoro lo invita a firmar su compromiso en la carta (Rodrigo y César, 24-nov)
-  if (!c.firma && !c.compromisoVisto && n >= 1 && n <= 25 && fase() !== 'recuerdo') { c.compromisoPendiente = true; save(); precargarCarta(); }
+  // el día 7 (o su primer cuento desde el 7 si empezó tarde): al terminarlo Teodoro lo invita a firmar su compromiso en la carta (César, 30-nov)
+  if (!c.firma && !c.compromisoVisto && n >= DIA_COMPROMISO && n <= 25 && fase() !== 'recuerdo') { c.compromisoPendiente = true; save(); precargarCarta(); }
   if (!c.vista || c.abierta || n === 26) return false;
   if (completa()) { c.sorpresaPendiente = true; save(); precargarCierre(); return false; }
   const pend = diasPendientes(), k = pend.length; if (k > 0 && k <= 25) { const [a, b] = tx().diaCompleto(n, k, pend[0]); setTimeout(() => toast(a, b), 900); }
@@ -417,7 +420,7 @@ register('cartaFirma', {
   },
   dismiss: () => cur?.params?.compromiso ? alMapa() : cur?.params?.rehacer ? go(cur.params.rehacer, {}, 'fade', { replace: true }) : alMapa(),
 });
-/** «¡Trato hecho!»: Teodoro le dice al niño que firmó su compromiso (al unirse); se va solo o al tocar. */
+/** «¡Trato hecho!»: Teodoro le dice al niño que firmó su compromiso (el día 7); se va solo o al tocar. */
 function trato(root, layer, t, luego) {
   const pu = document.createElement('div'); pu.className = 'carta-puente'; pu.setAttribute('role', 'status');
   pu.innerHTML = `<img class="carta-trato-teo" src="${A('345591e97560d37b84ead12837ff9c75')}" alt=""><div class="carta-puente-t">${esc(t.tratoT(S.nombre))}</div><div class="carta-puente-s">${esc(t.tratoS)}</div>`;

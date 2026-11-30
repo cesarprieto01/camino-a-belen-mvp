@@ -93,7 +93,7 @@ const waitScreen = async (want, ms = 10000) => { const t0 = Date.now(); while (D
 const screen = () => p.evaluate(() => document.querySelector('#viewport .layer:last-child')?.dataset.screen);
 // clic por texto o aria-label dentro de la capa visible
 const tap = async (q) => {
-  // al terminar su primer día sin firma, Teodoro lo invita a firmar su compromiso: si la prueba busca otra cosa, se cierra (lo firma después)
+  // al terminar el día 7 sin firma, Teodoro lo invita a firmar su compromiso: si la prueba busca otra cosa, se cierra (lo firma después)
   if ((await screen()) === 'cartaSecreta' && !/carta|letter|compromiso|commitment/i.test(q)) { await p.evaluate(() => document.querySelector('#viewport .layer:last-child [aria-label="Cerrar"]')?.click()); await p.waitForTimeout(1000); }
   const ok = await p.evaluate((q) => {
     const L = document.querySelector('#viewport .layer:last-child');

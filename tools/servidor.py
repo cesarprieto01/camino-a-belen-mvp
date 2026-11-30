@@ -14,4 +14,8 @@ class SinGuardar(http.server.SimpleHTTPRequestHandler):
         pass
 
 http.server.ThreadingHTTPServer.allow_reuse_address = True
+# la cola de conexiones por defecto es 5: al entrar de cero el navegador pide decenas de archivos a la vez y el resto se cortaba
+# (ERR_CONNECTION_RESET, la app no montaba y la prueba «inicio» fallaba a ratos)
+http.server.ThreadingHTTPServer.request_queue_size = 128
+http.server.ThreadingHTTPServer.daemon_threads = True
 http.server.ThreadingHTTPServer(('', PUERTO), functools.partial(SinGuardar, directory=RAIZ)).serve_forever()
