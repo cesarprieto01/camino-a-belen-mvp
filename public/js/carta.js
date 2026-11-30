@@ -314,6 +314,8 @@ register('cartaSecreta', {
     limpiarLienzo(fondo.img?.parentElement);
     const titulo = [...root.querySelectorAll('div')].find(d => /Teodoro le trae/.test(d.textContent) && d.children.length <= 3);
     ponerTitulo(titulo, p.compromiso ? t.invita : t.secreta); titulo?.classList.add('carta-titulo-fondo'); // se lee sobre el dibujo
+    // el compromiso con dos pesos: la celebración en Medium y la pregunta en Bold (César, 30-nov)
+    if (titulo && p.compromiso) { titulo.innerHTML = `<span class="carta-t-suave">${esc(t.invita[0])}</span><br><span class="carta-t-fuerte">${esc(t.invita[1])}</span>`; titulo.setAttribute('aria-label', t.invita.join(' ')); }
     // Teodoro es el protagonista (Lottie): grande, sobre el camino, con los pies sobre el botón. La imagen fija queda escondida por si no carga
     const quieto = imgAlt(root, /^Teodoro/); if (quieto) { quieto.alt = t.altSecreta; quieto.style.visibility = 'hidden'; }
     const capa = document.createElement('div'); capa.className = 'carta-teo-capa'; capa.setAttribute('role', 'img'); capa.setAttribute('aria-label', t.altSecreta);
