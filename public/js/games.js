@@ -79,6 +79,29 @@ async function tTemplates() {
 const resume = p => (p.replay || p.i != null || !S.triviaProgreso?.[p.day]) ? p : { ...p, ...S.triviaProgreso[p.day] };
 const keep = (n, prog) => { (S.triviaProgreso ||= {})[n] = prog; save(); };
 // las ilustraciones de cabecera se funden con el fondo, sin línea donde terminan
+// la trivia de día usa el fondo con la diagramación del de noche (pueblo y colina arriba: Teodoro pisa la colina, no flota; 1-dic)
+// los demás juegos siguen con el fondo de día de siempre
+const FONDO_DIA = 'bb73cb2ea409f507dd68ea3132809231';
+const PISO = 548; // y del piso del pueblo en fondo-trivia-dia.webp (852 × 1846), justo bajo las casas del centro
+export function fondoTrivia(root) {
+  if (dark()) return;
+  root.querySelectorAll(`img[src*="${FONDO_DIA}"]`).forEach(i => {
+    i.src = 'assets/fondo-trivia-dia.webp';
+    // el piso del pueblo queda exactamente donde pisa Teodoro (borde de arriba de la burbuja): se escala sin deformar,
+    // desde abajo al centro si hay que subir el piso y desde arriba al centro si hay que bajarlo (así nunca quedan bordes vacíos)
+    const ajustar = (intento = 0) => {
+      const bub = root.querySelector('.a-rise'); // la burbuja de la pregunta: se marca después del fondo
+      if (!i.isConnected || !bub) { if (intento < 30) requestAnimationFrame(() => ajustar(intento + 1)); return; }
+      const top = parseFloat(i.style.top) || 0, w = parseFloat(i.style.width) || 390, h = parseFloat(i.style.height) || 400;
+      // offsetTop: sin la animación de entrada de la burbuja ni la escala de la app en escritorio (fondo y burbuja son hermanos)
+      const piso = top + PISO * Math.max(w / 852, h / 1846), pies = bub.offsetTop + 1, abajo = top + h;
+      if (!(pies > top) || Math.abs(pies - piso) < 0.5) return;
+      const sube = pies < piso, s = sube ? (abajo - pies) / (abajo - piso) : (pies - top) / (piso - top);
+      Object.assign(i.style, { transformOrigin: sube ? '50% 100%' : '50% 0%', transform: `scale(${s.toFixed(4)})` });
+    };
+    requestAnimationFrame(() => ajustar());
+  });
+}
 export function softHead(root) {
   [...root.children].slice(0, 6).filter(el => el.style.top === '0px' && parseFloat(el.style.height) >= 280 && (el.tagName === 'IMG' || /linear-gradient/.test(el.style.background))).forEach(el => el.classList.add('soft-head'));
 }
@@ -97,7 +120,7 @@ register('trivia', {
     const n = p.day, i = p.i || 0, ok = p.ok || 0;
     const q = TRIVIA[n][i];
     let fallos = p.f || 0, answered = false;
-    softHead(root);
+    softHead(root); fondoTrivia(root);
     muteBtn(root);
     const list = !isPic(q); // texto (una o varias): lista vertical
     root.classList.add(isPic(q) ? (q.o.length === 4 ? 'tv-pic4' : 'tv-pic') : isMulti(q) ? 'tv-multi' : 'tv-txt');
@@ -343,7 +366,7 @@ register('triviaFin', {
   async mount(root, p, layer) {
     const n = p.day;
     if (sinTrivia(n)) return;
-    muteBtn(root);
+    muteBtn(root); fondoTrivia(root);
     const { est, mejor, first, gana, mejoro } = finishTrivia(n, p.ok, p.replay);
     // al repetir y sacar menos, se queda con su mejor marca: se ven esas estrellas (sin festejo); «X de 5» es de esta partida
     const peor = mejor > est, vis = mejor;
