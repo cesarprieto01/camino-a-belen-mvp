@@ -82,7 +82,7 @@ if (!/carta-abierta/.test(ico2 || '')) fallos.push('ícono tras abrir: ' + ico2)
 await foto('10-mapa-abierta');
 // «Ahora no» en la firma con días pendientes → mapa con el punto
 await p.evaluate(async () => { const c = await import('/js/core.js'); c.reset({ hoy: 26, inscrito: true, teaserVisto: true }); for (let n = 0; n <= 26; n++) if (n !== 12) c.S.completos[n] = { contenido: true }; c.S.carta = { vista: true }; c.save(); c.clearHistory(); c.go('cartaFirma', {}, 'none'); });
-await p.waitForTimeout(1200); await tocar('Ahora no'); await espera('mapa'); await p.waitForTimeout(1200);
+await p.waitForTimeout(1200); await tocar('Firmar después'); await espera('mapa'); await p.waitForTimeout(1200);
 const ico3 = await p.evaluate(() => document.querySelector('#viewport .layer:last-child .carta-belen')?.className);
 if (!/carta-firmar/.test(ico3 || '')) fallos.push('ícono tras «Ahora no»: ' + ico3);
 console.log('FALLOS:', fallos.length ? '\n - ' + fallos.join('\n - ') : 'ninguno');

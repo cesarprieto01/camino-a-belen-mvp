@@ -64,7 +64,7 @@ const TXT = {
     shareTitulo: 'Una carta para Jesús', shareTxt: (n, d, llego) => llego ? `${n} caminó ${d} días con Teodoro hasta Belén y firmó una carta para Jesús.` : `${n} caminó ${d} días con Teodoro y firmó una carta para Jesús.`,
     archivo: n => `Carta para Jesús - ${n}`,
     guardada: ['Imagen guardada', 'Ya puedes compartirla'],
-    toastPospuesta: ['Tu carta te espera arriba', 'Fírmala cuando quieras'],
+    toastPospuesta: ['Tu carta te espera en el mapa', 'Fírmala cuando quieras'], firmarDespues: 'Firmar después',
     diaCompleto: (n, k, sig) => [`¡Día ${n} completo!`, k === 1 ? `Solo te falta el día ${sig}` : `Te quedan ${k} días por completar`],
     icono: { firmar: 'Carta sorpresa. Falta tu firma', faltan: (k, dia) => `Carta bloqueada. ${k === 1 ? `Te falta el día ${dia}` : `Te faltan ${k} días`}`, lista: 'Carta lista. Descubre para quién es', abierta: 'Tu carta para Jesús. Leerla otra vez' },
     globo: '¡Tu carta está lista!',
@@ -94,7 +94,7 @@ const TXT = {
     shareTitulo: 'A letter to Jesus', shareTxt: (n, d, llego) => llego ? `${n} walked ${d} days to Bethlehem with Theodore and signed a letter to Jesus.` : `${n} walked ${d} days with Theodore and signed a letter to Jesus.`,
     archivo: n => `Letter to Jesus - ${n}`,
     guardada: ['Image saved', 'Now you can share it'],
-    toastPospuesta: ['Your letter is waiting up top', 'Sign it whenever you like'],
+    toastPospuesta: ['Your letter is waiting on the map', 'Sign it whenever you like'], firmarDespues: 'Sign later',
     diaCompleto: (n, k, sig) => [`Day ${n} done!`, k === 1 ? `Only day ${sig} left` : `${k} more days to complete`],
     icono: { firmar: 'Surprise letter. It needs your signature', faltan: (k, dia) => `Locked letter. ${k === 1 ? `Day ${dia} left` : `${k} days left`}`, lista: 'Your letter is ready. Find out who it’s for', abierta: 'Your letter to Jesus. Read it again' },
     globo: 'Your letter is ready!',
@@ -377,7 +377,7 @@ register('cartaFirma', {
     const etiqueta = [...root.querySelectorAll('div')].find(d => /^Firma de /.test(d.textContent.trim()) && /dashed/.test(d.parentElement?.getAttribute('style') || ''));
     if (etiqueta) etiqueta.textContent = t.firmaCaja(S.nombre);
     const caja = etiqueta?.parentElement;
-    const listo = boton(root, '¡Listo, firmé!', t.listo), no = boton(root, 'Ahora no', t.ahoraNo);
+    const listo = boton(root, '¡Listo, firmé!', t.listo), no = boton(root, 'Ahora no', p.rehacer ? t.ahoraNo : t.firmarDespues); // la primera firma puede quedar para después; al firmar de nuevo, «Ahora no» vuelve sin cambiar nada
     estiloMVP(listo, 'prim', 689); estiloMVP(no, 'sec', 755);
     cerrarX(root);
     const habilitar = si => { if (listo) botonListo(listo, si); }; // apagado → encendido con un pop corto (carta-motion.js)
@@ -411,7 +411,7 @@ register('cartaFirma', {
       if (p.rehacer) return go(p.rehacer, { firmaNueva: true }, 'fade', { replace: true });
       seAbre() ? go('cartaSorpresa', {}, 'fade', { replace: true }) : go('cartaGuardada', { recien: true }, 'fade', { replace: true });
     });
-    if (no && p.compromiso) on(root, no, alMapa); // firma después (al ver el día 26)
+    if (no && p.compromiso) on(root, no, () => { alMapa(); const [x, y] = t.toastPospuesta; setTimeout(() => toast(x, y), 500); }); // firma después: la carta queda en el mapa con su punto
     else if (no && p.rehacer) on(root, no, volver);
     else if (no) on(root, no, () => {
       if (seAbre()) { c.saltoFirma = true; save(); go('cartaSorpresa', {}, 'fade', { replace: true }); return; }
