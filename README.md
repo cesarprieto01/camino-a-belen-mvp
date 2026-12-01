@@ -96,6 +96,10 @@ Las animaciones son Lottie (lottie-web 5.12.2, versión light, en `vendor/`) hec
 - **Bajo un pop-up** (el resultado de la trivia) la pantalla de abajo queda borrosa y en pausa: no compiten dos Teodoros.
 - **Cambiar un clip:** reemplaza el JSON en `public/anim/` con el mismo nombre. Si el nuevo no sale del mismo lienzo (426 × 600, Teodoro de 532 px con los pies en 266,6 · 591,3), hay que medirlo y ajustar `LIENZO` en `teo-anim.js`.
 
+### Fondo de la trivia (día)
+
+Desde el 1-dic la trivia de día usa `assets/fondo-trivia-dia.webp`: la misma diagramación que el fondo de noche (pueblo y colina arriba), para que Teodoro se vea parado sobre la colina y no flotando. Lo cambia `fondoTrivia()` en `js/games.js` (trivia y fin de trivia); los demás juegos siguen con el fondo de día de siempre. Original en Drive: «01 PARA LA APP / 05 trivia / 1 Pregunta / fondo-trivia-dia@3x.jpg / @2x» y el maestro en «03 MAESTROS».
+
 ### La carta de Teodoro (el gran final)
 
 Desde el 20 de noviembre de 2026 reemplaza al final de 3 pasos («¡Llegamos a Belén!»). Diseño: lienzo «Gran final · 26 días», opción B (pantallas `screens/CARTA-1…4`, `CARTA-HIST` y `CARTA-A4`, claras y oscuras). Código: `js/carta.js`, `js/carta-motion.js` y `js/firma.js`. Las reglas completas, con cada texto, están en Drive, «02 REFERENCIA/00 Como funciona cada seccion.md», sección «Día 26 y la carta de Teodoro».
