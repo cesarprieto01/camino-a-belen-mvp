@@ -45,7 +45,7 @@ const TXT = {
     firmaT: n => `¡Ahora firma tú, ${n}!`, firmaSub: 'Escribe tu nombre con el dedo', firmaOtra: n => `Firma de nuevo, ${n}`, cambiarFirma: 'Firmar de nuevo', firmaCaja: n => `Firma de ${n}`, borrar: 'Borrar', listo: '¡Listo, firmé!', ahoraNo: 'Ahora no',
     guardadaT: '¡Desbloquea tu sorpresa!', guardadaSub: k => k === 1 ? '¡Ya casi llegas a Belén!' : 'Cada día te acerca a Belén', volverMapa: 'Volver al mapa',
     candado: 'Podrás revelarla al completar el reto de Adviento', revisarT: '¡Completaste el camino!', revisarSub: 'Esta es la carta que firmaste. ¿Vamos a entregársela a Jesús?', siguiente: 'Siguiente', verCarta: 'Ver mi carta',
-    invita: ['¡Una semana juntos!', '¿Seguimos hasta el final del camino?'], firmarCompromiso: 'Firmar mi compromiso',
+    invita: n => [n === 1 ? '¡Vamos 1 día juntos!' : `¡Vamos ${n} días juntos!`, '¿Seguimos hasta el final del camino?'] /* los días que lleva de verdad: la invitación puede salir después del 7 (si actualizó la app tarde o empezó tarde) */, firmarCompromiso: 'Firmar mi compromiso',
     compromisoT: () => '¡Firma tu compromiso!', compromisoSub: 'Prometemos llegar juntos al final', tratoT: n => `¡Trato hecho, ${n}!`, tratoS: '¡Seguimos juntos hasta el final! Allí te espera una sorpresa.',
     faltanKicker: k => k === 1 ? '✦ TE FALTA 1 DÍA ✦' : `✦ TE FALTAN ${k} DÍAS ✦`, preparando: 'Preparando…',
     seguir: n => `Ir al día ${n}`, mas: k => `+${k}`,
@@ -75,7 +75,7 @@ const TXT = {
     firmaT: n => `Now you sign, ${n}!`, firmaSub: 'Write your name with your finger', firmaOtra: n => `Sign again, ${n}`, cambiarFirma: 'Sign again', firmaCaja: n => `${n}’s signature`, borrar: 'Clear', listo: 'I signed it!', ahoraNo: 'Not now',
     guardadaT: 'Unlock your surprise!', guardadaSub: k => k === 1 ? 'You’re almost in Bethlehem!' : 'Every day brings you closer to Bethlehem', volverMapa: 'Back to the map',
     candado: 'You can reveal it when you complete the Advent challenge', revisarT: 'You finished the journey!', revisarSub: 'This is the letter you signed. Ready to give it to Jesus?', siguiente: 'Next', verCarta: 'See my letter',
-    invita: ['One week together!', 'Shall we go all the way?'], firmarCompromiso: 'Sign my promise',
+    invita: n => [n === 1 ? 'One day together!' : `${n} days together!`, 'Shall we go all the way?'], firmarCompromiso: 'Sign my promise',
     compromisoT: () => 'Sign your promise!', compromisoSub: 'We promise to reach the end together', tratoT: n => `It’s a deal, ${n}!`, tratoS: 'We’ll go all the way together! A surprise is waiting at the end.',
     faltanKicker: k => k === 1 ? '✦ 1 DAY LEFT TO FINISH ✦' : `✦ ${k} DAYS LEFT TO FINISH ✦`, preparando: 'Getting it ready…',
     seguir: n => `Go to day ${n}`, mas: k => `+${k}`,
@@ -313,9 +313,9 @@ register('cartaSecreta', {
     const fondo = cielo(root, { src: FONDO_CARTA[dark() ? 'oscuro' : 'claro'], pos: FONDO_CARTA.pos, bruma: 'carta-bruma carta-bruma-fondo' });
     limpiarLienzo(fondo.img?.parentElement);
     const titulo = [...root.querySelectorAll('div')].find(d => /Teodoro le trae/.test(d.textContent) && d.children.length <= 3);
-    ponerTitulo(titulo, p.compromiso ? t.invita : t.secreta); titulo?.classList.add('carta-titulo-fondo'); // se lee sobre el dibujo
+    const inv = t.invita(Math.max(1, vistos())); ponerTitulo(titulo, p.compromiso ? inv : t.secreta); titulo?.classList.add('carta-titulo-fondo'); // se lee sobre el dibujo
     // el compromiso con dos pesos: la celebración en Medium y la pregunta en Bold (César, 30-nov)
-    if (titulo && p.compromiso) { titulo.innerHTML = `<span class="carta-t-suave">${esc(t.invita[0])}</span><br><span class="carta-t-fuerte">${esc(t.invita[1])}</span>`; titulo.setAttribute('aria-label', t.invita.join(' ')); }
+    if (titulo && p.compromiso) { titulo.innerHTML = `<span class="carta-t-suave">${esc(inv[0])}</span><br><span class="carta-t-fuerte">${esc(inv[1])}</span>`; titulo.setAttribute('aria-label', inv.join(' ')); }
     // Teodoro es el protagonista (Lottie): grande, sobre el camino, con los pies sobre el botón. La imagen fija queda escondida por si no carga
     const quieto = imgAlt(root, /^Teodoro/); if (quieto) { quieto.alt = t.altSecreta; quieto.style.visibility = 'hidden'; }
     const capa = document.createElement('div'); capa.className = 'carta-teo-capa'; capa.setAttribute('role', 'img'); capa.setAttribute('aria-label', t.altSecreta);
