@@ -1539,7 +1539,7 @@ textarea.tb-campo { height: 84px; padding: 14px 16px; resize: none; line-height:
 :root[data-theme="dark"] .carta-bruma.carta-bruma-fondo { background: linear-gradient(180deg, rgba(7,22,58,0.93) 0%, rgba(7,22,58,0.902) 13%, rgba(7,22,58,0.837) 17%, rgba(7,22,58,0.725) 20%, rgba(7,22,58,0.577) 23%, rgba(7,22,58,0.419) 26%, rgba(7,22,58,0.279) 29%, rgba(7,22,58,0.167) 32%, rgba(7,22,58,0.084) 35%, rgba(7,22,58,0.033) 38%, rgba(7,22,58,0.0) 41%), linear-gradient(0deg, rgba(0,6,20,0.5) 0%, rgba(0,6,20,0.46) 6%, rgba(0,6,20,0.39) 11%, rgba(0,6,20,0.29) 16%, rgba(0,6,20,0.19) 21%, rgba(0,6,20,0.1) 26%, rgba(0,6,20,0.04) 31%, rgba(0,6,20,0.0) 36%); }
 /* textos sobre los dibujos: un halo suave detrás de las letras; el subtítulo en azul marino y medio (no gris) */
 .carta-t-suave { font-weight: 500; }
-.carta-t-fuerte { font-weight: 700; }
+.carta-t-fuerte { font-weight: 700; display: inline-block; text-wrap: balance; max-width: 100%; }
 .carta-titulo-fondo { text-shadow: 0 0 2px rgba(255,255,255,.7), 0 1px 16px rgba(255,255,255,.9); }
 .carta-sub-fondo { color: #06325A !important; font-weight: 500 !important; text-shadow: 0 0 2px rgba(255,255,255,.7), 0 1px 12px rgba(255,255,255,.9); }
 :root[data-theme="dark"] .carta-titulo-fondo { color: #FFFFFF !important; text-shadow: 0 1px 2px rgba(0,8,43,.5), 0 2px 16px rgba(0,8,43,.75); }
