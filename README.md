@@ -98,7 +98,7 @@ Las animaciones son Lottie (lottie-web 5.12.2, versión light, en `vendor/`) hec
 
 ### Fondo de la trivia (día)
 
-Desde el 1-dic la trivia de día usa `assets/fondo-trivia-dia.webp`: la misma diagramación que el fondo de noche (pueblo y colina arriba), para que Teodoro se vea parado sobre la colina y no flotando. Lo cambia `fondoTrivia()` en `js/games.js` (trivia y fin de trivia); los demás juegos siguen con el fondo de día de siempre. Original en Drive: «01 PARA LA APP / 05 trivia / 1 Pregunta / fondo-trivia-dia@3x.jpg / @2x» y el maestro en «03 MAESTROS».
+Desde el 1-dic la trivia de día usa `assets/fondo-trivia-dia.webp`: la misma diagramación que el fondo de noche (pueblo y colina arriba), para que Teodoro se vea parado sobre la colina y no flotando. Lo cambia `fondoTrivia()` en `js/games.js` (trivia y fin de trivia), que además escala el fondo sin deformarlo para que el piso del pueblo (y = 548 de 1846, constante `PISO`) quede justo donde pisa Teodoro (el borde de arriba de la burbuja): desde abajo al centro si hay que subirlo (trivia de texto) y desde arriba al centro si hay que bajarlo (trivia con imágenes); los demás juegos siguen con el fondo de día de siempre. Original en Drive: «01 PARA LA APP / 05 trivia / 1 Pregunta / fondo-trivia-dia@3x.jpg / @2x» y el maestro en «03 MAESTROS».
 
 ### La carta de Teodoro (el gran final)
 
