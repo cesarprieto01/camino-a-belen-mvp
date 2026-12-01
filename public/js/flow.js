@@ -60,6 +60,8 @@ export function finishContent(n) {
   if (first && n > 0) S.pasoAnimado = n; // Teodoro avanza en el mapa al ver la historia
   S.ultimoJugado = S.hoy;
   save();
+  // la carta (compromiso del día 7, sorpresa al completar todo) se entera de CUALQUIER día completado: video, cuento, juego o reto en familia
+  if (first) trasCuento(n);
   return first;
 }
 export function finishTrivia(n, aciertos, replay = false) {
@@ -1332,8 +1334,7 @@ register('reproductor', {
       if (p.ultimo) { if (p.replay) back('hoy', 'down'); else { const primera = !contentDone(26); if (primera && fase() !== 'recuerdo') { finishContent(26); S.pasoAnimado = null; save(); } abrirCarta('fade', { replace: true }, { nochebuena: primera }); } return; } // la carta de Teodoro (carta.js)
       if (p.extra === 'cancion') { toast('¡Qué bonito cantan!'); go(JUEGOS[n] ? 'juegoIntro' : 'hub', { day: n }, 'down', { replace: true }); return; }
       if (p.replay) { const suma = fase() !== 'recuerdo' && n > 0; if (suma) { recargar(); S.sinCaminar = 0; S.regresoAvisado = false; S.ultimoJugado = S.hoy; save(); } toast('¡Otra vez con Teodoro!', suma ? 'Teodoro quedó al 100%' : ''); go('mapa', {}, 'down', { replace: true }); return; }
-      finishContent(n);
-      if (trasCuento(n)) return; // era el último cuento que faltaba: se abre la sorpresa de la carta
+      finishContent(n); // avisa a la carta (trasCuento) si era el día 7 o el último que faltaba
       go('completado', { day: n }, 'fade', { replace: true });
     };
     on(root, play, () => setPlaying(!playing));
