@@ -7,7 +7,7 @@ import { teoDice, sonido, motivo, agacha, levanta, retener, soltarTrasVoz, preca
 import { rateRow } from './games.js';
 import { celebrar, pensar, SALUDA, CELEBRA } from './teo-anim.js';
 import { tarjetaInicio } from './theobox.js';
-import { botonCompartir } from './compartir-dia.js';
+import { iconoCompartir } from './compartir-dia.js';
 import { abrirCarta, trasCuento, estadoCarta, diasPendientes, precargarCarta } from './carta.js';
 import { deslizarCamino, deslizarAntes, cardPapas, mercado, semanaCompleta, juegoActivo, ruletaActual } from './tbjuego.js';
 
@@ -30,7 +30,7 @@ export function startDay(n) {
   if (n === 0 && isDone(0)) { go(pantallaDia(0), { day: 0, replay: true }, 'up'); return; } // el intro ya hecho: se vuelve a ver
   if (!isDone(n)) { go('trivia', { day: n, ...(S.triviaProgreso?.[n] || {}) }, 'push'); return; }
   if (RULES.sorpresa[n] && S.sorpresas[n] !== 'hecha') { openSorpresa(n); return; }
-  go('cerrado', { day: n }, 'sheet'); // el día que se tocó: es el que se comparte
+  go('cerrado', { day: n }, 'sheet');
 }
 export function openSorpresa(n) {
   const g = RULES.sorpresa[n];
@@ -1418,13 +1418,15 @@ register('completado', {
     // el intro no da panes: sin la píldora ni el «+»
     if (chip && n === 0) chip.style.display = 'none';
     else if (chip) { replaceText(chip, /\+20/, '+' + panesContenido()); chip.setAttribute('aria-label', `Ganaste ${panesContenido()} panes`); chip.classList.add('a-pop'); }
-    if (n > 0) floaty(layer, '+' + panesContenido(), 290, 110);
+    if (n > 0 && !p.vuelta) floaty(layer, '+' + panesContenido(), 290, 110); // (vuelta: regresa de «Invita a otra familia»)
     const q = textEl(root, '?')?.parentElement; q?.classList.add('a-pop');
     $$(root, '[style*="rotate(-12deg)"], [style*="rotate(12deg)"]').forEach((c, i) => { c.style.setProperty('--r', i ? '12deg' : '-12deg'); c.style.animation = `popRot .55s ${.15 + i * .1}s cubic-bezier(.2,.9,.3,1.3) both`; });
     $$(root, 'img').find(i => i.src.includes(IMG.tPregunta))?.classList.add('a-bob');
     requestAnimationFrame(() => pensar(root)); // Teodoro con su mapa se mueve en bucle (Lottie), ya en su sitio final
-    confetti(layer, 195, 260, 30);
+    if (!p.vuelta) confetti(layer, 195, 260, 30);
     const cal = find(root, 'Califícanos'); if (cal) cal.style.display = 'none';
+    // compartir: ícono arriba a la derecha, a la altura de la X (Familiarity: donde iOS pone «Compartir»); la píldora de panes se corre a su izquierda
+    if (iconoCompartir(root, n, { top: 56, right: 14 }) && chip) chip.style.right = '66px';
     if (chip) { chip.style.pointerEvents = 'none'; chip.removeAttribute('role'); }
     const out = () => go('mapa', {}, 'down', { replace: true });
     on(root, 'Ahora no', out); on(root, 'Cerrar', out);
@@ -1552,9 +1554,6 @@ register('cerrado', {
     $$(root, 'img').find(i => /duerme/.test(i.alt || ''))?.classList.add('a-bob');
     const ok = find(root, 'Entendido');
     if (ok) { setText(ok, 'Entendido', 'Hasta mañana'); on(root, ok, () => go('hoy', {}, 'down', { tab: true })); }
-    // «Compartir el día»: el botón principal; «Hasta mañana» queda debajo. Se comparte el día que se tocó en el mapa o, si no, el último hecho
-    let hecho = p.day ?? n; while (hecho >= 1 && !contentDone(hecho)) hecho--;
-    botonCompartir(root, hecho, ok);
   },
 });
 
@@ -1854,6 +1853,7 @@ register('imprimible', {
     const sheet = [...root.querySelectorAll('div, img')].find(x => x.style.transform && /rotate/.test(x.style.transform));
     sheet?.classList.add('a-pop');
     on(root, 'Volver', () => back(p.back || 'mapa'));
+    if (d) iconoCompartir(root, p.day, { tipo: 'imprimible', top: 56, right: 14, claro: true });
     // un solo botón: «Descargar» (en la app abre el PDF del día con el menú del teléfono)
     find(root, 'Guardar')?.remove();
     textEl(root, /^Abre las opciones del teléfono/)?.remove();

@@ -3,6 +3,7 @@ import { S, save, A, $, $$, on, find, go, back, register, toast, nota, frag, see
   floaty, confetti, addPanes, dark, stars, _stack, cur, fase, conTodo } from './core.js';
 import { DAYS, TRIVIA, RULES, IMG, MEMORAMA, ADIVINANZA, DESAFIOS, JUEGOS, hasTrivia, TYPES } from './data.js';
 import { finishTrivia, finishContent, openSorpresa, panesContenido, abrirDescargable } from './flow.js';
+import { iconoCompartir } from './compartir-dia.js';
 import { bindMute, teoDice, sonido, motivo, agacha, levanta, restoVoz } from './musica.js';
 import { celebrar, pensar, quieto, pasarA, animadoCon, precargar, pausar, MAPA_PIENSA, MAPA_A_FAROL, FAROL, FAROL_A_MAPA, FESTEJA, MAPA_A_FESTEJA, FAROL_A_FESTEJA, FESTEJA_A_MAPA } from './teo-anim.js';
 // botón de música de la cabecera (trivia y su resultado)
@@ -783,7 +784,6 @@ function paintCard(root, n, extra) {
 // Se llama al final del mount de 'completado' (flow.js), cuando el layout ya está puesto.
 const QUE = { cancion: '¿Te gustó la canción?' };
 const STAR = '<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9Z"/></svg>';
-const SHARE = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>';
 export function rateRow(root, n, extra) {
   const d = DAYS[n]; if (!d) return;
   // la misma palabra que el antetítulo («¡Terminaste el video!» → «¿Te gustó el video?»)
@@ -792,8 +792,7 @@ export function rateRow(root, n, extra) {
   const row = document.createElement('div');
   row.className = 'rate-row';
   row.innerHTML = `<div class="rr-q" aria-live="polite">${pregunta}</div>
-    <div class="rr-line"><div class="rr-stars" role="radiogroup" aria-label="${pregunta.replace(/[¿?]/g, '')}">${[1, 2, 3, 4, 5].map(k => `<button type="button" role="radio" aria-checked="false" aria-label="${k} de 5 estrellas">${STAR}</button>`).join('')}</div>
-    <button type="button" class="rr-share" aria-label="Compartir">${SHARE}</button></div>`;
+    <div class="rr-line"><div class="rr-stars" role="radiogroup" aria-label="${pregunta.replace(/[¿?]/g, '')}">${[1, 2, 3, 4, 5].map(k => `<button type="button" role="radio" aria-checked="false" aria-label="${k} de 5 estrellas">${STAR}</button>`).join('')}</div></div>`;
   root.appendChild(row);
   const q = row.querySelector('.rr-q'), stars = $$(row, '[role=radio]');
   const paint = k => stars.forEach((b, i) => { b.setAttribute('aria-checked', String(i + 1 === k)); b.classList.toggle('on', i < k); });
@@ -805,8 +804,6 @@ export function rateRow(root, n, extra) {
     if (q.textContent !== '¡Gracias!') { q.textContent = '¡Gracias!'; animate(q, 'a-pop'); }
     stars.slice(0, i + 1).forEach((s, j) => { s.style.animation = 'none'; void s.offsetWidth; s.style.animation = `pop .35s ${j * .04}s cubic-bezier(.2,.9,.3,1.4) both`; });
   }));
-  const back = { ...(cur?.params || { day: n }) };
-  on(root, row.querySelector('.rr-share'), () => go('compartir', { day: n, extra, back }, 'page'));
   // sitio: encima del subtítulo (si se ve) o del botón principal; Teodoro se achica/sube lo justo para no montarse
   const btn = [...root.children].find(el => el.tagName === 'A' && /^(¡A jugar!|Ir al juego sorpresa|Volver al camino)$/.test(el.textContent.trim()));
   const sub = [...root.children].find(el => el.tagName === 'DIV' && /sobre el (video|reto|cuento) de hoy|juego sorpresa/.test(el.textContent) && el.style.display !== 'none');
@@ -1024,16 +1021,16 @@ register('juegoFin', {
     const n = p.day, j = JUEGOS[n];
     const panes = textEl(root, /panes para Teodoro/);
     if (panes) panes.textContent = p.first ? `+${panesContenido()} panes para Teodoro` : 'Ya ganaste estos panes';
-    if (p.first) { floaty(layer, `+${panesContenido()}`, 250, 560); motivo('largo'); teoDice('finSemana', { tras: 0.9 }); } // cierra la semana
+    if (p.first && !p.vuelta) { floaty(layer, `+${panesContenido()}`, 250, 560); motivo('largo'); teoDice('finSemana', { tras: 0.9 }); } // cierra la semana
     $$(root, 'img').filter(i => /Teodoro/.test(i.alt || '')).forEach(i => i.classList.add('a-hop'));
     requestAnimationFrame(() => celebrar(root, i => /Teodoro/.test(i.alt || ''))); // salta en bucle (Lottie)
     const titulo = [...root.children].find(el => el.style.transform === 'rotate(-4deg)');
     titulo?.animate([{ scale: '.5', opacity: 0 }, { scale: '1.08', opacity: 1, offset: .7 }, { scale: '1' }], { duration: 560, delay: 150, easing: 'cubic-bezier(.2,.9,.3,1.2)', fill: 'backwards' });
-    confetti(layer, 195, 300, 60);
-    setTimeout(() => navigator.vibrate?.([20, 60, 20]), 300);
+    if (!p.vuelta) { confetti(layer, 195, 300, 60); setTimeout(() => navigator.vibrate?.([20, 60, 20]), 300); }
     // si el día trae juego sorpresa (el 21), sigue ahí; si no, al camino
     const seguir = () => !p.replay && RULES.sorpresa[n] && S.sorpresas[n] !== 'hecha' ? openSorpresa(n) : go('mapa', { thenCerrado: !p.replay }, 'down', { replace: true });
     const btn = find(root, j.fin); if (btn) { btn.dataset.back = '1'; on(root, btn, seguir); }
     on(root, 'Jugar otra vez', () => go('juegoCarta', { day: n, replay: true }, 'fade', { replace: true }));
+    iconoCompartir(root, n, { tipo: 'juego', top: 56, right: 14, claro: true });
   },
 });
