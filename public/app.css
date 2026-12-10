@@ -1630,3 +1630,28 @@ button.carta-dia { border: 0; padding: 4px 0; background: transparent; cursor: p
 .carta-bloqueo span { font: 700 16px/1.3 'Neue Montreal', Mulish, system-ui, sans-serif; color: #06325A; text-wrap: balance; }
 /* «¡Trato hecho!»: Teodoro arriba del texto */
 .carta-trato-teo { height: 220px; margin-bottom: 6px; filter: drop-shadow(0 10px 16px rgba(0,8,43,.35)); }
+
+/* ---------- Compartir el día (compartir-dia.js) ---------- */
+/* la tarjeta para historias: 360 × 640 que se fotografía a ×3 (1080 × 1920); lo importante va entre y=90 y y=600 (zona segura de Instagram) */
+.cd-historia { width: 360px; height: 640px; position: relative; overflow: hidden; font-family: 'Mulish', system-ui, sans-serif; color: #FFFFFF; -webkit-font-smoothing: antialiased; }
+.cd-estrellas { position: absolute; inset: 0; background:
+  radial-gradient(1.6px 1.6px at 12% 9%, #FFF 99%, transparent), radial-gradient(1.2px 1.2px at 28% 4%, rgba(255,255,255,.8) 99%, transparent),
+  radial-gradient(1.8px 1.8px at 82% 7%, #FFF 99%, transparent), radial-gradient(1.2px 1.2px at 92% 15%, rgba(255,255,255,.7) 99%, transparent),
+  radial-gradient(1.4px 1.4px at 6% 34%, rgba(255,255,255,.8) 99%, transparent), radial-gradient(1.6px 1.6px at 94% 40%, #FFF 99%, transparent),
+  radial-gradient(1.2px 1.2px at 8% 70%, rgba(255,255,255,.7) 99%, transparent), radial-gradient(1.4px 1.4px at 90% 76%, rgba(255,255,255,.8) 99%, transparent),
+  radial-gradient(1.2px 1.2px at 50% 2%, rgba(255,255,255,.6) 99%, transparent), radial-gradient(1.2px 1.2px at 64% 12%, rgba(255,255,255,.7) 99%, transparent); }
+/* la etiqueta del día arriba de «Invita a otra familia» */
+.cd-kicker { color: #F5DB78; }
+.tb-claro .cd-kicker { color: #8F5A06; }
+/* mientras se arma la imagen (≈1 s): un brillo que pasa, no una pantalla en blanco */
+.cd-marco { background: #0B2A5E; }
+.cd-marco .cd-preview { transition: opacity 220ms ease-out; }
+.cd-cargando .cd-preview { opacity: 0; }
+.cd-cargando::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.16) 50%, rgba(255,255,255,0) 70%) 0 0 / 250% 100%; animation: cdBrillo 1.3s ease-in-out infinite; }
+@keyframes cdBrillo { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@media (prefers-reduced-motion: reduce) { .cd-cargando::after { animation: none; } .cd-marco .cd-preview { transition: none; } }
+/* hoja «Mañana seguimos»: Compartir el día es el principal; Hasta mañana, el enlace de abajo */
+.cd-boton { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 100ms ease-out; }
+.cd-boton:active { transform: scale(.97); }
+.cd-boton:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.cd-secundario { margin-top: 0 !important; height: 44px !important; background: transparent !important; box-shadow: none !important; color: inherit !important; font-size: 17px !important; }

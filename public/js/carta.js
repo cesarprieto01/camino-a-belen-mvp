@@ -634,7 +634,7 @@ async function preparar(el) {
   let fontEmbedCSS; try { fontEmbedCSS = await (await import('./dev-motor.js')).fuentesDe(el); } catch { /* sin fuentes incrustadas */ }
   return { host, fontEmbedCSS, lib: await libreria() };
 }
-async function aPng(el) {
+export async function aPng(el) {
   const { host, fontEmbedCSS, lib } = await preparar(el);
   try { return await lib.toPng(el, { pixelRatio: 3, fontEmbedCSS, cacheBust: false, style: { transform: 'none', boxShadow: 'none', borderRadius: '0' } }); } finally { host.remove(); }
 }

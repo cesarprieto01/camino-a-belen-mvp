@@ -7,6 +7,7 @@ import { teoDice, sonido, motivo, agacha, levanta, retener, soltarTrasVoz, preca
 import { rateRow } from './games.js';
 import { celebrar, pensar, SALUDA, CELEBRA } from './teo-anim.js';
 import { tarjetaInicio } from './theobox.js';
+import { botonCompartir } from './compartir-dia.js';
 import { abrirCarta, trasCuento, estadoCarta, diasPendientes, precargarCarta } from './carta.js';
 import { deslizarCamino, deslizarAntes, cardPapas, mercado, semanaCompleta, juegoActivo, ruletaActual } from './tbjuego.js';
 
@@ -29,7 +30,7 @@ export function startDay(n) {
   if (n === 0 && isDone(0)) { go(pantallaDia(0), { day: 0, replay: true }, 'up'); return; } // el intro ya hecho: se vuelve a ver
   if (!isDone(n)) { go('trivia', { day: n, ...(S.triviaProgreso?.[n] || {}) }, 'push'); return; }
   if (RULES.sorpresa[n] && S.sorpresas[n] !== 'hecha') { openSorpresa(n); return; }
-  go('cerrado', {}, 'sheet');
+  go('cerrado', { day: n }, 'sheet'); // el día que se tocó: es el que se comparte
 }
 export function openSorpresa(n) {
   const g = RULES.sorpresa[n];
@@ -1551,6 +1552,9 @@ register('cerrado', {
     $$(root, 'img').find(i => /duerme/.test(i.alt || ''))?.classList.add('a-bob');
     const ok = find(root, 'Entendido');
     if (ok) { setText(ok, 'Entendido', 'Hasta mañana'); on(root, ok, () => go('hoy', {}, 'down', { tab: true })); }
+    // «Compartir el día»: el botón principal; «Hasta mañana» queda debajo. Se comparte el día que se tocó en el mapa o, si no, el último hecho
+    let hecho = p.day ?? n; while (hecho >= 1 && !contentDone(hecho)) hecho--;
+    botonCompartir(root, hecho, ok);
   },
 });
 
