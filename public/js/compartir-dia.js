@@ -11,9 +11,9 @@
 // (y 83–557 a escala 360), y se exporta a 1080 × 1920 para historias de Instagram y estados de WhatsApp. Solo colores del handoff.
 // En la app: el enlace es el deeplink al registro del reto (THEO-3597 / 3596) y se mide con eng_quest_share_click
 // (entry_point = day_completed, game_completed o printable).
-import { S, on, back, go, register, toast, nota, reduced, cur, DE_PASO } from './core.js';
+import { S, contentDone, on, back, go, register, toast, nota, reduced, cur, DE_PASO } from './core.js';
 import { aPng, numerosCarta } from './carta.js';
-import { hasTrivia } from './data.js';
+import { DAYS, TYPES, hasTrivia } from './data.js';
 
 const LINK = 'https://camino-a-belen-mvp.vercel.app'; // en la app: deeplink al registro del reto
 const C = 'assets/compartir/';
@@ -33,18 +33,20 @@ const esc = s => String(s ?? '').replace(/[<&>]/g, c => ({ '<': '&lt;', '&': '&a
 
 // ---------- Los logros ----------
 // Para alguien que no conoce la app: nada de panes ni estrellas (no se entienden fuera del juego), solo lo que suma de verdad:
-// historias de la Biblia, trivias bíblicas (o juegos en familia si aún no jugó trivias) y el tiempo juntos. Lo que está en 0 no sale.
+// historias de la Biblia (solo los videos: cuento, meditación, Evangelio…; César, 10-dic, opción A), trivias bíblicas (o juegos en familia
+// si aún no jugó trivias) y el tiempo juntos (ahí sí suman canciones, retos y juegos). Lo que está en 0 no sale.
 const pl = (v, uno, varios) => v === 1 ? uno : varios;
 const horas = m => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`;
 export function logros() {
   const v = numerosCarta();
-  let trivias = 0;
+  let trivias = 0, historias = 0;
+  for (let n = 1; n <= 26; n++) if (contentDone(n) && TYPES[DAYS[n]?.type]?.content === 'Video') historias++;
   for (let n = 0; n <= 26; n++) if (hasTrivia(n) && S.completos[n]?.trivia) trivias++;
   const segundo = trivias
     ? { n: trivias, txt: pl(trivias, 'trivia<br>bíblica', 'trivias<br>bíblicas') }
     : { n: v.juegos, txt: pl(v.juegos, 'juego<br>en familia', 'juegos<br>en familia') };
   return [
-    { n: v.cuentos, txt: pl(v.cuentos, 'historia<br>de la Biblia', 'historias<br>de la Biblia') },
+    { n: historias, txt: pl(historias, 'historia<br>de la Biblia', 'historias<br>de la Biblia') },
     segundo,
     { n: v.minutos, ver: horas(v.minutos), txt: 'juntos<br>en familia' },
   ].filter(l => l.n > 0);
