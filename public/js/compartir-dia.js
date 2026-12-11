@@ -123,8 +123,25 @@ export function abrirCompartir(n, tipo = 'contenido') {
   go('compartirDia', { day: n, tipo, volver }, 'push');
 }
 export const TXT_BOTON_COMPARTIR = 'Compartir mi experiencia';
+/** Cierre del día (fin de la trivia y «Un paso más hacia Belén»): el cielo ocupa toda la pantalla, con un velo suave abajo
+ *  para que se lean los botones (antes se cortaba a 560 pt y abajo quedaba un bloque liso). */
+export function cieloCompleto(root, oscuro) {
+  const bg = [...root.children].find(e => e.tagName === 'IMG' && e.alt === '' && /height: 560px/.test(e.getAttribute('style') || ''));
+  if (bg) Object.assign(bg.style, { height: '844px', objectPosition: '50% 50%' });
+  const velo = [...root.children].find(e => /height: 562px/.test(e.getAttribute('style') || ''));
+  if (velo) Object.assign(velo.style, { height: '844px', background: oscuro
+    ? 'linear-gradient(180deg, rgba(0,8,43,.2) 0%, rgba(0,8,43,0) 18%, rgba(0,8,43,0) 58%, rgba(0,8,43,.62) 100%)'
+    : 'linear-gradient(180deg, rgba(11,116,138,.18) 0%, rgba(11,116,138,0) 18%, rgba(255,255,255,0) 58%, rgba(241,249,251,.78) 100%)' });
+}
+/** Botones del cierre, más livianos: un solo botón lleno (56 pt) y la salida como texto, sin borde (44 pt de toque). */
+export function botonesLigeros(prin, sec) {
+  if (prin) Object.assign(prin.style, { top: '696px', height: '56px', borderRadius: '20px', fontSize: '19px' });
+  const fila = sec?.parentElement;
+  if (fila) Object.assign(fila.style, { top: '758px', height: '44px' });
+  if (sec) Object.assign(sec.style, { boxShadow: 'none', height: '44px', fontSize: '17px', fontWeight: '500' });
+}
 // la flecha de compartir del botón amarillo (del grosor del texto del botón)
-export const SVG_SUBIR = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 3v12M7 8l5-5 5 5"></path><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>';
+export const SVG_SUBIR = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 3v12M7 8l5-5 5 5"></path><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>';
 const SVG_COMPARTIR = '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"></path><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>';
 /** El ícono de compartir arriba a la derecha de una pantalla final (44 × 44, del mismo vidrio que la X).
  *  opts.tipo: 'contenido' | 'juego' | 'imprimible'; opts.top / opts.right: la fila de la X; opts.claro: blanco, para fondos claros. */

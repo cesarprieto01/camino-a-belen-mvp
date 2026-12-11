@@ -3,9 +3,9 @@ import { S, save, A, $, $$, on, find, go, back, register, toast, nota, frag, see
   floaty, confetti, addPanes, dark, stars, _stack, cur, fase, conTodo } from './core.js';
 import { DAYS, TRIVIA, RULES, IMG, MEMORAMA, ADIVINANZA, DESAFIOS, JUEGOS, hasTrivia, TYPES } from './data.js';
 import { finishTrivia, finishContent, openSorpresa, panesContenido, abrirDescargable } from './flow.js';
-import { iconoCompartir, abrirCompartir, TXT_BOTON_COMPARTIR, SVG_SUBIR } from './compartir-dia.js';
+import { iconoCompartir, abrirCompartir, TXT_BOTON_COMPARTIR, SVG_SUBIR, cieloCompleto, botonesLigeros } from './compartir-dia.js';
 import { bindMute, teoDice, sonido, motivo, agacha, levanta, restoVoz } from './musica.js';
-import { celebrar, pensar, quieto, pasarA, animadoCon, precargar, pausar, MAPA_PIENSA, MAPA_A_FAROL, FAROL, FAROL_A_MAPA, FESTEJA, MAPA_A_FESTEJA, FAROL_A_FESTEJA, FESTEJA_A_MAPA } from './teo-anim.js';
+import { celebrar, pensar, quieto, pasarA, animadoCon, precargar, pausar, CELEBRA, MAPA_PIENSA, MAPA_A_FAROL, FAROL, FAROL_A_MAPA, FESTEJA, MAPA_A_FESTEJA, FAROL_A_FESTEJA, FESTEJA_A_MAPA } from './teo-anim.js';
 // botón de música de la cabecera (trivia y su resultado)
 const muteBtn = root => bindMute(root.querySelector('button[aria-label^="Música de fondo"]'));
 
@@ -184,7 +184,7 @@ register('trivia', {
     // en lista (o con pregunta de 3 líneas), Teodoro un poco más chico y la pregunta más arriba: caben las opciones y el aviso
     if (card && (list || card.offsetHeight > 160)) { card.style.top = '222px'; teo?.classList.add('tv-teo-sm'); }
     requestAnimationFrame(() => pensar(root, MAPA_PIENSA, festeja ? FESTEJA_A_MAPA : null)); // Teodoro con su mapa se mueve en bucle (Lottie), con reposo para reaccionar sin corte
-    [MAPA_A_FAROL, MAPA_A_FESTEJA, FAROL, FESTEJA].forEach(precargar); // al responder, las transiciones salen sin esperar la descarga
+    [MAPA_A_FAROL, MAPA_A_FESTEJA, FAROL, FESTEJA, CELEBRA].forEach(precargar); // al responder, las transiciones salen sin esperar la descarga
 
     const group = root.querySelector('[role=group]');
     const tplOpt = group.children[0].outerHTML;
@@ -364,7 +364,7 @@ register('trivia', {
 const PUNTA = '<path d="M12 1.9l3.06 6.5 7.04.86-5.2 4.87 1.37 7.03L12 17.67l-6.27 3.49 1.37-7.03-5.2-4.87 7.04-.86z"';
 const estrellaFin = (w, rot, llena, extra = '') => `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" style="flex:none;position:relative;--r:${rot}deg;transform:rotate(${rot}deg);${extra}${llena ? 'filter:drop-shadow(0 6px 10px rgba(184,134,42,.4))' : ''}">`
   + (llena ? `${PUNTA} fill="#F7C948" stroke="#E0A63A" stroke-width="1" stroke-linejoin="round"/><path d="M12 4.6l1.9 4.1 2.6.3-3.3 1.1z" fill="#FFF3C4" opacity=".85"/>`
-    : `${PUNTA} fill="${dark() ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.55)'}" stroke="${dark() ? 'rgba(255,255,255,.4)' : '#B3C6D3'}" stroke-width="1" stroke-linejoin="round"/>`) + '</svg>';
+    : `${PUNTA} fill="${dark() ? 'rgba(255,255,255,.16)' : 'rgba(6,50,90,.14)'}" stroke="${dark() ? 'rgba(255,255,255,.4)' : 'rgba(6,50,90,.42)'}" stroke-width="1" stroke-linejoin="round"/>`) + '</svg>';
 register('triviaFin', {
   files: ['S-06-Completado', 'S-06-Completado-oscuro'],
   // de «¿Jugamos?» solo se queda el cielo, la X, los panes, el título y los botones
@@ -381,17 +381,20 @@ register('triviaFin', {
     // al repetir y sacar menos, se queda con su mejor marca: se ven esas estrellas (sin festejo); «X de 5» es de esta partida
     const peor = mejor > est, vis = mejor;
     const comparte = n >= 1 && n <= 26;
-    // título, como en «Un paso más hacia Belén»: antetítulo chico y el logro grande
+    cieloCompleto(root, dark());
+    // título: arriba el resultado («4 de 5 a la primera») y grande cómo le fue; sin repetir «trivia» en las dos líneas
     const cab = textEl(root, '¡Terminaste el cuento!')?.parentElement;
     if (cab) {
-      cab.children[0].textContent = '¡Terminaste la trivia!';
+      cab.children[0].innerHTML = `<b style="font-weight:500">${p.ok} de 5</b> a la primera`;
       cab.children[1].textContent = peor ? `¡Sigues con ${vis} estrellas!` : est === 3 ? '¡Trivia perfecta!' : est === 2 ? '¡Gran trivia!' : '¡Buen intento!';
       if (fiesta) cab.classList.add('a-rise');
     }
-    // Teodoro festeja en el centro (Lottie sobre el dibujo quieto), del mismo tamaño que en «¿Jugamos?», escalado sin deformar
+    // Teodoro festeja en el centro. El dibujo quieto no se ve: su pose no es la del primer cuadro y se notaba el cambio
+    // (la animación ya viene precargada desde la trivia). Solo aparece si no hay animación (menos movimiento o falló la carga)
     const teo = document.createElement('img');
     teo.src = A(IMG.tCelebra); teo.alt = 'Teodoro celebra';
     teo.style.cssText = 'position:absolute;left:117px;top:246px;width:156px;height:205px;object-fit:contain;z-index:2;filter:drop-shadow(0 14px 18px rgba(0,8,43,.28))';
+    if (!reduced()) teo.style.visibility = 'hidden';
     root.appendChild(teo);
     // las estrellas: las ganadas doradas con su resplandor detrás; entran una tras otra con su nota
     const tam = [78, 104, 78], giro = [-10, 0, 10], centros = [98, 195, 292];
@@ -404,11 +407,14 @@ register('triviaFin', {
     root.appendChild(box);
     const svgs = $$(box, 'svg');
     if (fiesta) svgs.forEach((sv, k) => { sv.style.animation = `popRot .5s ${.35 + k * .22}s cubic-bezier(.2,.9,.3,1.4) both`; });
-    const cuenta = document.createElement('div');
-    cuenta.innerHTML = `<b style="font-weight:500;color:${dark() ? '#FFFFFF' : '#0B3D5C'}">${p.ok} de 5</b> a la primera`;
-    cuenta.style.cssText = `position:absolute;left:24px;right:24px;top:586px;text-align:center;font-size:17px;font-weight:400;color:${dark() ? '#FFF6DD' : '#5F5F5F'}`;
-    if (fiesta) cuenta.style.animation = 'rise .42s 1.05s var(--ease-out) both';
-    root.appendChild(cuenta);
+    // «Jugar otra vez» junto a las estrellas que se pueden mejorar: texto con su flecha, no un botón más
+    const otra = document.createElement('button');
+    otra.type = 'button';
+    otra.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Jugar otra vez';
+    otra.style.cssText = `position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:588px;height:44px;padding:0 16px;border:0;background:none;display:flex;align-items:center;gap:8px;font-family:inherit;font-size:17px;font-weight:500;color:${dark() ? '#FFFFFF' : '#0B748A'};cursor:pointer;z-index:3`;
+    if (fiesta) otra.style.animation = 'rise .42s 1.05s var(--ease-out) both';
+    root.appendChild(otra);
+    on(root, otra, () => go('trivia', { day: n, i: 0, ok: 0, replay: true }, 'fade'));
     // cada estrella ganada suena al aparecer (sol, si, re: la trivia perfecta completa el acorde); con menos movimiento, una sola nota
     if (fiesta) { if (reduced()) { if (vis) sonido('estrella', vis - 1, 0.35); } else for (let k = 0; k < vis; k++) sonido('estrella', k, 0.35 + k * 0.22); }
     if (fiesta && est && (!p.replay || mejoro)) teoDice(est === 3 ? 'triviaPerfecta' : est === 2 ? 'triviaBien' : 'triviaIntento', { tras: 0.35 + (est - 1) * 0.22 + 0.35 });
@@ -423,25 +429,27 @@ register('triviaFin', {
       }
     }
     if (fiesta && mejoro) setTimeout(() => toast('¡Mejoraste tus estrellas!', n === 0 ? '' : `+${RULES.panes.trivia} panes`), 600);
-    teo.decode?.().catch(() => {}).finally(() => requestAnimationFrame(() => celebrar(root))); // Teodoro salta en bucle (Lottie)
+    requestAnimationFrame(() => celebrar(root)); // Teodoro salta en bucle (Lottie); al montarse esconde el dibujo
+    // si la animación no llegó (sin red, error), vuelve el dibujo quieto
+    if (!reduced()) setTimeout(() => { if (teo.isConnected && !root.querySelector('[role=img][aria-label="Teodoro celebra"]:not(img)')) teo.style.visibility = ''; }, 2500);
     if (fiesta && est >= 2 && !peor) confetti(layer, 195, 300, est === 3 ? 60 : 30);
-    // botones: compartir es el principal (amarillo); debajo, del mismo peso, jugar otra vez y volver al camino (la salida a la derecha)
+    // botones: un solo botón lleno (compartir); la salida, «Volver al camino», como texto debajo
     const alCamino = () => p.replay ? go('mapa', {}, 'down', { replace: true }) : toMapAfterGame(n);
     const prin = find(root, '¡A jugar!');
     const cal = find(root, 'Califícanos'), no = find(root, 'Ahora no');
     [prin, cal, no].forEach(el => el?.removeAttribute('href'));
+    if (cal) cal.style.display = 'none';
     if (prin) {
       prin.innerHTML = comparte ? `${SVG_SUBIR}${TXT_BOTON_COMPARTIR}` : 'Volver al camino';
-      prin.style.fontSize = '21px';
       on(root, prin, () => comparte ? abrirCompartir(n, 'contenido') : alCamino());
       if (!comparte) prin.dataset.back = '1';
       if (fiesta) prin.style.animation = 'rise .42s .2s var(--ease-out) both';
     }
-    if (cal) { cal.innerHTML = 'Jugar otra vez'; on(root, cal, () => go('trivia', { day: n, i: 0, ok: 0, replay: true }, 'fade')); }
     if (no) {
       if (comparte) { no.textContent = 'Volver al camino'; no.dataset.back = '1'; on(root, no, alCamino); } else no.style.display = 'none';
     }
-    const fila = cal?.parentElement; if (fila && fiesta) fila.style.animation = 'rise .42s .28s var(--ease-out) both';
+    botonesLigeros(prin, comparte ? no : null);
+    const fila = no?.parentElement; if (fila && fiesta) fila.style.animation = 'rise .42s .28s var(--ease-out) both';
     on(root, 'Cerrar', alCamino);
   },
 });

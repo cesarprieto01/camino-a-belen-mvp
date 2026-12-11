@@ -7,7 +7,7 @@ import { teoDice, sonido, motivo, agacha, levanta, retener, soltarTrasVoz, preca
 import { rateRow } from './games.js';
 import { celebrar, pensar, SALUDA, CELEBRA } from './teo-anim.js';
 import { tarjetaInicio } from './theobox.js';
-import { iconoCompartir, abrirCompartir, TXT_BOTON_COMPARTIR, SVG_SUBIR } from './compartir-dia.js';
+import { iconoCompartir, abrirCompartir, TXT_BOTON_COMPARTIR, SVG_SUBIR, cieloCompleto, botonesLigeros } from './compartir-dia.js';
 import { abrirCarta, trasCuento, estadoCarta, diasPendientes, precargarCarta } from './carta.js';
 import { deslizarCamino, deslizarAntes, cardPapas, mercado, semanaCompleta, juegoActivo, ruletaActual } from './tbjuego.js';
 
@@ -1447,10 +1447,11 @@ register('completado', {
     if (btn && sorpresa) { setText(btn, '¡A jugar!', 'Ir al juego sorpresa'); on(root, btn, () => openSorpresa(n)); }
     else if (btn && comparte) {
       // una sola acción principal, compartir (Rodri, 11-dic); «Volver al camino» debajo, con borde, en el sitio de «Ahora no»
-      btn.removeAttribute('href'); btn.innerHTML = SVG_SUBIR + TXT_BOTON_COMPARTIR; btn.style.fontSize = '21px';
+      btn.removeAttribute('href'); btn.innerHTML = SVG_SUBIR + TXT_BOTON_COMPARTIR;
       on(root, btn, () => abrirCompartir(n, 'contenido'));
       const no = find(root, 'Ahora no');
       if (no) { no.removeAttribute('href'); no.textContent = 'Volver al camino'; no.dataset.back = '1'; on(root, no, alCamino); }
+      cieloCompleto(root, dark()); botonesLigeros(btn, no);
     } else if (btn) { setText(btn, '¡A jugar!', 'Volver al camino'); on(root, btn, alCamino); }
     if (!sorpresa) {
       const no = find(root, 'Ahora no'); if (no && !comparte) no.style.display = 'none';
