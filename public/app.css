@@ -1645,7 +1645,7 @@ button.carta-dia { border: 0; padding: 4px 0; background: transparent; cursor: p
 .tb-claro .cd-kicker { color: #0B748A; }
 /* «Invita a otra familia»: los colores del MVP (noche, #F5DB78, #0B748A), sin dorados ni cafés */
 .cd-acento { color: #F5DB78; }
-.tb-claro .cd-acento { color: #0B748A; }
+.tb-claro .cd-acento { color: inherit; } /* en claro el titular va de un solo color, #06325A (Figma 36:2640, César 11-dic) */
 .cd-rayos { background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.07) 0deg 6deg, rgba(255,255,255,0) 6deg 16deg); }
 .tb-claro .cd-rayos { background: repeating-conic-gradient(from 0deg, rgba(11,116,138,.07) 0deg 6deg, rgba(11,116,138,0) 6deg 16deg); }
 /* mientras se arma la imagen (≈1 s): un brillo que pasa, no una pantalla en blanco */
