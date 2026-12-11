@@ -3,7 +3,7 @@ import { S, save, A, $, $$, on, find, go, back, register, toast, nota, frag, see
   floaty, confetti, addPanes, dark, stars, _stack, cur, fase, conTodo } from './core.js';
 import { DAYS, TRIVIA, RULES, IMG, MEMORAMA, ADIVINANZA, DESAFIOS, JUEGOS, hasTrivia, TYPES } from './data.js';
 import { finishTrivia, finishContent, openSorpresa, panesContenido, abrirDescargable } from './flow.js';
-import { iconoCompartir, abrirCompartir, TXT_BOTON_COMPARTIR, SVG_SUBIR, cieloCompleto, botonesLigeros } from './compartir-dia.js';
+import { abrirCompartir, TXT_BOTON_COMPARTIR, SVG_SUBIR, cieloCompleto, botonesLigeros } from './compartir-dia.js';
 import { bindMute, teoDice, sonido, motivo, agacha, levanta, restoVoz } from './musica.js';
 import { celebrar, pensar, quieto, pasarA, animadoCon, precargar, pausar, CELEBRA, MAPA_PIENSA, MAPA_A_FAROL, FAROL, FAROL_A_MAPA, FESTEJA, MAPA_A_FESTEJA, FAROL_A_FESTEJA, FESTEJA_A_MAPA } from './teo-anim.js';
 // botón de música de la cabecera (trivia y su resultado)
@@ -1056,8 +1056,24 @@ register('juegoFin', {
     if (!p.vuelta) { confetti(layer, 195, 300, 60); setTimeout(() => navigator.vibrate?.([20, 60, 20]), 300); }
     // si el día trae juego sorpresa (el 21), sigue ahí; si no, al camino
     const seguir = () => !p.replay && RULES.sorpresa[n] && S.sorpresas[n] !== 'hecha' ? openSorpresa(n) : go('mapa', { thenCerrado: !p.replay }, 'down', { replace: true });
-    const btn = find(root, j.fin); if (btn) { btn.dataset.back = '1'; on(root, btn, seguir); }
-    on(root, 'Jugar otra vez', () => go('juegoCarta', { day: n, replay: true }, 'fade', { replace: true }));
-    iconoCompartir(root, n, { tipo: 'juego', top: 56, right: 14, claro: true });
+    const otra = () => go('juegoCarta', { day: n, replay: true }, 'fade', { replace: true });
+    // compartir es el botón amarillo (11-dic, como al cerrar los otros días); la frase de la familia («¡Nos abrazamos!»)
+    // sigue siendo la salida al camino, ahora como texto junto a «Jugar otra vez»
+    const btn = find(root, j.fin);
+    if (btn) {
+      btn.removeAttribute('href');
+      btn.innerHTML = `${SVG_SUBIR}<span>${TXT_BOTON_COMPARTIR}</span>`;
+      on(root, btn, () => abrirCompartir(n, 'juego'));
+      const vieja = find(root, 'Jugar otra vez'); if (vieja) vieja.style.display = 'none';
+      const fila = document.createElement('div');
+      fila.style.cssText = 'position:absolute;left:20px;right:20px;top:740px;height:44px;display:flex;gap:8px';
+      const tb = (txt, fn, back) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; if (back) b.dataset.back = '1';
+        b.style.cssText = `flex:1;min-width:0;height:44px;border:0;background:none;color:${dark() ? '#FFFFFF' : '#0B748A'};font-family:inherit;font-size:17px;font-weight:500;cursor:pointer;white-space:nowrap`;
+        fila.appendChild(b); on(root, b, fn);
+      };
+      tb('Jugar otra vez', otra); tb(j.fin, seguir, true);
+      root.appendChild(fila);
+    }
   },
 });
