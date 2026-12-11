@@ -393,28 +393,28 @@ register('triviaFin', {
     // (la animación ya viene precargada desde la trivia). Solo aparece si no hay animación (menos movimiento o falló la carga)
     const teo = document.createElement('img');
     teo.src = A(IMG.tCelebra); teo.alt = 'Teodoro celebra';
-    teo.style.cssText = 'position:absolute;left:117px;top:246px;width:156px;height:205px;object-fit:contain;z-index:2;filter:drop-shadow(0 14px 18px rgba(0,8,43,.28))';
+    teo.style.cssText = 'position:absolute;left:111px;top:372px;width:168px;height:221px;object-fit:contain;z-index:2;filter:drop-shadow(0 14px 18px rgba(0,8,43,.28))';
     if (!reduced()) teo.style.visibility = 'hidden';
     root.appendChild(teo);
     // las estrellas: las ganadas doradas con su resplandor detrás; entran una tras otra con su nota
     const tam = [78, 104, 78], giro = [-10, 0, 10], centros = [98, 195, 292];
     const box = document.createElement('div');
     box.setAttribute('role', 'img'); box.setAttribute('aria-label', peor ? `Sigues con ${vis} de 3 estrellas` : `Ganaste ${est} de 3 estrellas`);
-    box.style.cssText = 'position:absolute;left:0;right:0;top:446px;height:124px;display:flex;justify-content:center;align-items:flex-end;gap:6px;z-index:3';
+    box.style.cssText = 'position:absolute;left:0;right:0;top:192px;height:124px;display:flex;justify-content:center;align-items:flex-end;gap:6px;z-index:3';
     const ganadas = centros.slice(0, Math.max(1, vis)), ancho = vis <= 1 ? 150 : vis === 2 ? 210 : 280;
     const halo = vis ? `<span aria-hidden="true" style="position:absolute;left:${(ganadas[0] + ganadas[ganadas.length - 1]) / 2 - ancho / 2}px;top:-6px;width:${ancho}px;height:150px;border-radius:50%;background:radial-gradient(closest-side, rgba(245,219,120,.38), rgba(245,219,120,0))"></span>` : '';
     box.innerHTML = halo + tam.map((w, k) => estrellaFin(w, giro[k], k < vis, k === 1 ? 'margin-bottom:18px;' : '')).join('');
     root.appendChild(box);
     const svgs = $$(box, 'svg');
     if (fiesta) svgs.forEach((sv, k) => { sv.style.animation = `popRot .5s ${.35 + k * .22}s cubic-bezier(.2,.9,.3,1.4) both`; });
-    // «Jugar otra vez» junto a las estrellas que se pueden mejorar: texto con su flecha, no un botón más
+    // «Volver al camino»: botón suave (vidrio) bajo el amarillo; «Jugar otra vez» queda abajo como texto (César, 11-dic)
     const otra = document.createElement('button');
     otra.type = 'button';
-    otra.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Jugar otra vez';
-    otra.style.cssText = `position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:588px;height:44px;padding:0 16px;border:0;background:none;display:flex;align-items:center;gap:8px;font-family:inherit;font-size:17px;font-weight:500;color:${dark() ? '#FFFFFF' : '#0B748A'};cursor:pointer;z-index:3`;
-    if (fiesta) otra.style.animation = 'rise .42s 1.05s var(--ease-out) both';
+    otra.textContent = 'Volver al camino'; otra.dataset.back = '1';
+    otra.style.cssText = `position:absolute;left:20px;right:20px;top:706px;height:50px;padding:0 16px;border:0;border-radius:18px;background:${dark() ? 'rgba(255,255,255,.14)' : 'rgba(6,50,90,.08)'};-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-size:17px;font-weight:500;color:${dark() ? '#FFFFFF' : '#0B748A'};cursor:pointer;z-index:3`;
+    if (fiesta) otra.style.animation = 'rise .42s .24s var(--ease-out) both';
     root.appendChild(otra);
-    on(root, otra, () => go('trivia', { day: n, i: 0, ok: 0, replay: true }, 'fade'));
+    if (comparte) on(root, otra, () => alCamino()); else otra.remove(); // sin compartir (día 0), el amarillo ya es «Volver al camino»
     // cada estrella ganada suena al aparecer (sol, si, re: la trivia perfecta completa el acorde); con menos movimiento, una sola nota
     if (fiesta) { if (reduced()) { if (vis) sonido('estrella', vis - 1, 0.35); } else for (let k = 0; k < vis; k++) sonido('estrella', k, 0.35 + k * 0.22); }
     if (fiesta && est && (!p.replay || mejoro)) teoDice(est === 3 ? 'triviaPerfecta' : est === 2 ? 'triviaBien' : 'triviaIntento', { tras: 0.35 + (est - 1) * 0.22 + 0.35 });
@@ -446,10 +446,12 @@ register('triviaFin', {
       if (fiesta) prin.style.animation = 'rise .42s .2s var(--ease-out) both';
     }
     if (no) {
-      if (comparte) { no.textContent = 'Volver al camino'; no.dataset.back = '1'; on(root, no, alCamino); } else no.style.display = 'none';
+      no.textContent = 'Jugar otra vez'; on(root, no, () => go('trivia', { day: n, i: 0, ok: 0, replay: true }, 'fade'));
     }
-    botonesLigeros(prin, comparte ? no : null);
-    const fila = no?.parentElement; if (fila && fiesta) fila.style.animation = 'rise .42s .28s var(--ease-out) both';
+    botonesLigeros(prin, no);
+    if (prin) prin.style.top = '644px';
+    if (no?.parentElement) no.parentElement.style.top = '762px';
+    const fila = no?.parentElement; if (fila && fiesta) fila.style.animation = 'rise .42s .3s var(--ease-out) both';
     on(root, 'Cerrar', alCamino);
   },
 });

@@ -1427,6 +1427,8 @@ register('completado', {
     const cal = find(root, 'Califícanos'); if (cal) cal.style.display = 'none';
     // compartir ya no va en un ícono arriba (Rodri, 11-dic: se veía poco): es el botón amarillo de «Un paso más hacia Belén»
     // y del fin de la trivia; los días con trivia se comparte después de jugarla
+    // en «¿Jugamos a la trivia?» queda además el ícono arriba a la derecha, a la altura de la X (César, 11-dic); los panes a su izquierda
+    if (hasTrivia(n) && iconoCompartir(root, n, { top: 56, right: 14 }) && chip) chip.style.right = '66px';
     if (chip) { chip.style.pointerEvents = 'none'; chip.removeAttribute('role'); }
     const out = () => go('mapa', {}, 'down', { replace: true });
     const fin = !hasTrivia(n) && !(RULES.sorpresa[n] && S.sorpresas[n] !== 'hecha'); // «Un paso más hacia Belén»: el día terminó aquí
