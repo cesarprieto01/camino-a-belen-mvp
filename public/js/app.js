@@ -7,6 +7,8 @@ import './flow.js';
 import './theobox.js';
 import './map.js';
 import './games.js';
+import './compartir-dia.js';
+import { abrirCarta, cartaDemo } from './carta.js';
 import { devActivo, alCambiar, activar as modoDev, usandoApp, usar as usarApp, reubicando } from './dev.js';
 import { pintarDev } from './dev-panel.js';
 
@@ -17,7 +19,7 @@ const NAMES = {
   calificacion: '¿Te gustó?', free: 'Free · descargables', ruletaPop: 'Ruleta', ruletaPremio: 'Premio de la ruleta', premioCuarto: 'Cuarto nuevo', tbGano: '¡Ganaste la TheoBox!', tbDatos: 'TheoBox · Quién la recibe', tbDireccion: 'TheoBox · Dirección', tbEnCamino: 'TheoBox · Va en camino', tbCompartir: 'TheoBox · Comparte tu premio', tbMiTheobox: 'Mi TheoBox', ajustes: 'Ajustes',
   memoramaReglas: 'Memorama · antes de jugar', memorama: 'Memorama', memoramaFin: 'Memorama · fin', adivinanzaIntro: 'Adivinanza · antes de jugar',
   adivinanza: 'Adivinanza', adivinanzaTiempo: 'Adivinanza · se acabó el tiempo', adivinanzaFin: 'Adivinanza · fin', desafioIntro: 'Desafío · antes de empezar',
-  desafio: 'Desafío en familia', desafioFin: 'Desafío · cumplido', juegoIntro: 'Juego en familia', juegoPasos: 'Juego · así se juega', juegoCarta: 'Juego · a jugar', juegoFin: 'Juego · ¡ganaron todos!', final: 'Nochebuena', estatica: 'Vista del lienzo',
+  desafio: 'Desafío en familia', desafioFin: 'Desafío · cumplido', juegoIntro: 'Juego en familia', juegoPasos: 'Juego · así se juega', juegoCarta: 'Juego · a jugar', juegoFin: 'Juego · ¡ganaron todos!', final: 'Gran final', cartaSecreta: 'Carta · Teodoro la trae', cartaFirma: 'Carta · firma', cartaGuardada: 'Carta · guardada', cartaSorpresa: 'Carta · ¡era para Jesús!', carta: 'La carta de Teodoro', estatica: 'Vista del lienzo',
 };
 // Sección del lienzo de cada pantalla (para «Dónde estás»)
 const SECTION_OF = name => {
@@ -27,12 +29,12 @@ const SECTION_OF = name => {
   if (['ruletaPop', 'ruletaPremio', 'premioCuarto'].includes(name)) return 3;
   if (/^(memorama|adivinanza|desafio)/.test(name)) return 4;
   if (name === 'free') return 7;
-  if (name === 'final') return 8;
+  if (name === 'final' || /^carta/.test(name)) return 8;
   return 2;
 };
 // Nombres cortos; la posición (y) sale de las notas del lienzo al arrancar
 const SECTIONS = [
-  [1, 'Antes del 29 de noviembre', 3380], [2, 'Un día normal', 6128], [3, 'Día de ruleta', 9148], [4, 'Juegos sorpresa', 12838],
+  [1, 'Antes del 29 de noviembre', 3380], [2, 'Un día normal', 6128], [3, 'Día de ruleta', 9148], [4, 'Juegos', 12838],
   [5, 'La energía de Teodoro', 15586], [6, 'Dónde vive el Adviento', 18366], [7, 'Durante el camino', 22360], [8, 'Nochebuena y después', 28655],
 ];
 const syncSections = () => sections().forEach(s => { const row = SECTIONS.find(r => r[0] === s.n); if (row) row[2] = s.y; });
@@ -53,7 +55,7 @@ const STAR_PATTERN = [3, 2, 3, 1, 3, 2, 3, 3, 2, 3, 1, 3, 2, 3, 3, 2, 3, 3, 1, 3
 function fill(upto, opts = {}) {
   S.completos = {};
   S.completos[0] = { contenido: true };
-  for (let n = 1; n <= upto; n++) S.completos[n] = hasTrivia(n) ? { contenido: true, trivia: true, estrellas: STAR_PATTERN[n - 1] } : { contenido: true };
+  for (let n = 1; n <= upto; n++) S.completos[n] = hasTrivia(n) ? { contenido: true, trivia: true, estrellas: STAR_PATTERN[n - 1], aciertos: { 3: 5, 2: 4, 1: 2 }[STAR_PATTERN[n - 1]] || 0 } : { contenido: true };
   S.ruletas = {}; S.prendas = []; S.sorpresas = {}; S.ruletaPendiente = {};
   S.cuartoNuevo = false; S.traje = null;
   // ruletas ya giradas: un camino de ejemplo (la 1 da la bienvenida; las demás salen al azar en la app)
@@ -78,6 +80,7 @@ const REC = [
   { sec: 1, t: 'El intro (28 de noviembre)', mira: 'Un día antes del día 1: el mapa ya se ve y Teodoro espera en el intro (la casa) · video y trivia de presentación con sus 3 estrellas · al día siguiente camina al día 1', run: () => { reset({ hoy: 0, inscrito: true, teaserVisto: true }); S.completos = {}; }, go: 'mapa', covers: [] },
   { sec: 2, t: 'Un día con trivia', mira: 'Día 17 · mapa → historia → ¿jugamos? → 5 preguntas → mañana seguimos', run: day(17, 16), go: 'hoy', covers: ['S-03-Mapa', 'S-05-Reproductor', 'S-06-Completado', 'V2-06a-Trivia-sin-elegir-claro', 'V2-Trivia-fin-claro', 'V2-Cerrado'] },
   { sec: 2, t: 'Un día sin trivia', mira: 'Día 10 · mapa → historia → un paso más hacia Belén → mañana seguimos', run: day(10, 9), go: 'hoy', covers: [] },
+  { sec: 2, t: 'Compartir', mira: 'Ícono de compartir arriba a la derecha en «¡Terminaste…!» (también en «¡Ganaron todos!» y en el imprimible) → «Invita a otra familia»: la tarjeta para historias con logo de Adviento, ícono y logo de Theo y «Descargar Adviento»', run: day(13, 12), go: 'completado', params: { day: 12 }, covers: [] },
   { sec: 2, t: 'Equivocarse en la trivia', mira: 'Toca una respuesta mala: pista sutil y reintento', run: day(17, 16), go: 'mapa', covers: ['V2-08-Pista-claro', 'V2-08b-Reintento-claro'] },
   { sec: 2, t: 'Reto en familia', mira: 'Día 13 · hub: los pasos del reto, el pesebre para colorear y la canción', run: day(13, 12), go: 'mapa', covers: ['S-04-Hub-familia', 'S-04c-Imprimible'] },
   { sec: 2, t: 'Tocar un día cerrado', mira: 'Toca un día que aún no llega: globo con la fecha en que se abre', run: day(10, 9), go: 'mapa', covers: ['S-03d-Mapa-dia-cerrado'] },
@@ -91,9 +94,6 @@ const REC = [
   { sec: 3, t: 'Premio dorado: cuarto de Adviento', mira: 'Día 11 (forzado) · cae en la dorada: el cuarto de Adviento (pesebre en la ventana y la corona); en el tab Teodoro, el cuarto nuevo', run: day(11, 10, { forzarPremio: 'fondo', theoboxAdviento: false }), go: 'mapa', covers: ['S-09-Premio-cuarto', 'V3-Teodoro-nazaret'] },
   { sec: 3, t: 'Premio: traje de Natividad', mira: 'Día 18 (forzado) · el traje de Natividad (tocado y túnica de pastor); Teodoro se lo pone', run: day(18, 17, { forzarPremio: 'natividad', theoboxAdviento: false }), go: 'mapa', covers: [] },
   { sec: 3, t: 'Mala racha', mira: 'Día 24 · las ruletas 2 y 3 solo dieron panes: esta asegura un premio que le falte (el cuarto o el traje de Natividad)', run: () => { day(24, 23, { theoboxAdviento: false })(); S.ruletas[18] = 'panes'; S.prendas = ['adviento']; S.traje = 'adviento'; S.sinPremio = 2; save(); }, go: 'mapa', covers: [] },
-  { sec: 4, t: 'Memorama', mira: 'Día 3 · tras la trivia: «Hoy toca Memorama»', run: day(3, 2), go: 'mapa', covers: ['V2-Trivia-fin-sorpresa-claro', 'V2-Memorama-reglas-claro', 'V2-Memorama-claro', 'V2-Memorama-fin-claro'] },
-  { sec: 4, t: 'Adivinanza', mira: 'Día 6 (sin trivia) · tras la historia: «Hoy toca Adivinanza» · toca el reloj para ver «se acabó el tiempo»', run: day(6, 5), go: 'mapa', covers: ['V2-Trivia-fin-sorpresa-adivinanza-claro', 'V2-Adivinanza-intro-claro', 'V2-Adivinanza-claro', 'V2-Adivinanza-tiempo-claro', 'V2-Adivinanza-fin-claro'] },
-  { sec: 4, t: 'Desafío en familia', mira: 'Día 9 · «Hoy toca Desafío» · sacar otra carta (Avemaría) · ¡lo hicimos!', run: day(9, 8), go: 'mapa', covers: ['V2-Trivia-fin-sorpresa-desafio-claro', 'V2-Desafio-intro-claro', 'V2-Desafio-claro', 'V2-Desafio-carta2-claro', 'V2-Desafio-fin-claro'] },
   { sec: 4, t: 'Teodoro dice', mira: 'Día 7 · juego en familia: portada, 3 pasos, órdenes (una de cada tres con truco) y «¡Ganaron todos!»', run: day(7, 6), go: 'mapa', covers: ['J-teodoro-intro', 'J-teodoro-paso1', 'J-teodoro-paso2', 'J-teodoro-paso3', 'J-teodoro-carta', 'J-teodoro-especial', 'J-teodoro-fin'] },
   { sec: 4, t: 'Teléfono roto', mira: 'Día 14 · mantén la carta para ver la palabra de la Biblia; suéltala para taparla', run: day(14, 13), go: 'mapa', covers: ['J-telefono-intro', 'J-telefono-paso1', 'J-telefono-paso2', 'J-telefono-paso3', 'J-telefono-carta', 'J-telefono-ver', 'J-telefono-fin'] },
   { sec: 4, t: 'Busquen la estrella', mira: 'Día 21 · mantén la carta para ver el escondite · «¡La encontraron!» · luego el Memorama', run: day(21, 20), go: 'mapa', covers: ['J-estrella-intro', 'J-estrella-paso1', 'J-estrella-paso2', 'J-estrella-paso3', 'J-estrella-carta', 'J-estrella-ver', 'J-estrella-especial', 'J-estrella-fin'] },
@@ -108,25 +108,36 @@ const REC = [
   { sec: 7, t: 'Free · día gratis', mira: 'Día 11 (miércoles) · gancho gratis con trivia y ruleta; los días de pago con candado', run: day(11, 10, { plan: 'free' }), go: 'mapa', covers: [] },
   { sec: 7, t: 'Pase de Adviento', mira: 'Día 13 · compró el Pase: los 26 días y sus extras', run: day(13, 12, { plan: 'pase' }), go: 'mapa', covers: [] },
   { sec: 7, t: 'Primer día', mira: 'Día 1 · el camino recién empieza', run: day(1, 0), go: 'hoy', covers: ['V2-Mapa-completo-claro'] },
-  { sec: 8, t: 'Nochebuena', mira: 'Día 26 · llegada a Belén · ver el nacimiento y compartir', run: day(26, 25), go: 'mapa', covers: ['V2-Mapa-d24-claro', 'V2-Final-claro', 'V2-Final-compartir-claro'] },
+  { sec: 8, t: 'Día 7 · el compromiso', mira: 'Al terminar el día 7 Teodoro trae su carta y lo invita a caminar hasta Belén → «Firmar mi compromiso» → «¡Trato hecho!» → al mapa, con la carta bloqueada junto al pesebre', run: () => { day(8, 7)(); S.carta = null; }, go: 'cartaSecreta', params: { compromiso: true }, covers: [] },
+  { sec: 8, t: 'Nochebuena · firma (le faltan días)', mira: 'Día 26 visto con 20 de 26: Teodoro trae una carta sorpresa → firma con el dedo → «¡Tu carta está guardada!» con los días del reto por completar', run: () => { day(26, 20)(); }, go: 'cartaSecreta', covers: ['CARTA-2', 'CARTA-3'] },
+  { sec: 8, t: 'Nochebuena · firma (terminó todo)', mira: 'Los 26 cuentos vistos: carta sorpresa → firma → Teodoro entrega la carta al Niño Jesús → «¡Era una carta para Jesús!» → la carta', run: () => { day(26, 26)(); }, go: 'cartaSecreta', covers: ['CARTA-2', 'CARTA-3', 'CARTA-1', 'CARTA-4'] },
+  { sec: 8, t: 'Carta guardada · faltan 4', mira: '28 de diciembre, lleva 22 de 26 y ya firmó: el ícono de la carta arriba en el mapa cuenta 4; al tocarlo, «Completa 4 días más del reto para abrirla»', run: () => { day(30, 22)(); cartaDemo({ vista: true, firmadaDia: 26 }); }, go: 'mapa', covers: [] },
+  { sec: 8, t: 'Carta · último que faltaba', mira: 'Lleva 25 de 26 y ya firmó: al terminar el cuento que falta se abre la sorpresa ahí mismo, el día que sea', run: () => { day(30, 25)(); cartaDemo({ vista: true, firmadaDia: 26 }); }, go: 'mapa', covers: [] },
+  { sec: 8, t: 'Carta · sorpresa', mira: 'Terminó todo: «¡Lo lograste!», Teodoro lleva la carta al pesebre (aquí va el JSON) y «¡Era una carta para Jesús!»', run: () => { day(27, 26)(); cartaDemo({ vista: true, firmadaDia: 26 }); }, go: 'cartaSorpresa', covers: ['CARTA-1'] },
+  { sec: 8, t: 'La carta de Teodoro', mira: 'La carta abierta con sus números (cuentos, juegos, estrellas, panes y tiempo) y su firma; Imprimir (A4) y Compartir (historia 9:16)', run: () => { day(27, 26)(); cartaDemo({ vista: true, firmadaDia: 26, abierta: true }); }, go: 'carta', covers: ['CARTA-4', 'CARTA-HIST', 'CARTA-A4'] },
   { sec: 8, t: 'Terminó completo', mira: '25 de diciembre · 26 de 26 días', run: day(27, 26), go: 'hoy', covers: [] },
   { sec: 8, t: 'Terminó incompleto', mira: '25 de diciembre · le faltan 5 días', run: day(27, 21), go: 'hoy', covers: [] },
   { sec: 8, t: 'Gracia · a medias', mira: '30 de diciembre · lleva 14 de 26: «Seguir con el día 15» y «Quedan 8 días para llegar a Belén»', run: day(32, 14), go: 'hoy', covers: [] },
   { sec: 8, t: 'Gracia · último día', mira: '6 de enero · lleva 20 de 26: «Último día para llegar a Belén»', run: day(39, 20), go: 'hoy', covers: [] },
+  { sec: 8, t: 'Mundos · quedan 7 días', mira: '31 de diciembre · lleva 20 de 26: la tarjeta de Adviento suma «Quedan 7 días» y siete estrellitas encendidas', run: day(33, 20), go: 'mundos', covers: [] },
+  { sec: 8, t: 'Mundos · quedan 2 días', mira: '5 de enero · lleva 20 de 26: «Quedan 2 días», quedan 2 estrellitas encendidas', run: day(38, 20), go: 'mundos', covers: [] },
+  { sec: 8, t: 'Mundos · último día', mira: '6 de enero · lleva 20 de 26: «¡Último día!» y la última estrellita titila', run: day(39, 20), go: 'mundos', covers: [] },
   { sec: 8, t: 'Gracia · sin empezar', mira: '2 de enero · inscrito sin días hechos: «Teodoro te espera»', run: day(35, 0), go: 'hoy', covers: [] },
   { sec: 8, t: 'Gracia · sin inscribirse', mira: '28 de diciembre: pop-up «¡Aún llegas a Belén!»', run: () => { reset({ hoy: 30, inscrito: false }); S.completos = {}; }, go: 'hoy', covers: [] },
   { sec: 8, t: 'Recuerdo · 7 de enero', mira: 'Lleva 14 de 26: «Caminaste 14 días con Teodoro»; lo que faltó queda apagado', run: day(40, 14), go: 'hoy', covers: [] },
+  { sec: 8, t: 'Recuerdo · la carta con lo que hizo', mira: '7 de enero, firmó con 19 de 26: la carta se abre igual, «caminó conmigo 19 días»', run: () => { day(40, 19)(); cartaDemo({ vista: true, firmadaDia: 26 }); }, go: 'mapa', covers: [] },
   { sec: 8, t: 'Se une tarde', mira: 'Día 5 sin inscribirse: «¡Ya salimos! ¿Vienes?»', run: () => { reset({ hoy: 5, inscrito: false }); S.completos = {}; }, go: 'hoy', covers: [] },
 ];
 // Lo que el MVP decidió por su cuenta (para revisarlo con el equipo)
 const DECISIONES = [
+  'La carta de Teodoro (20-nov, lienzo «Gran final · 26 días», opción B; reemplaza al final de 3 pasos): dos momentos. 1) La firma: la primera vez que termina el cuento del día 26 (aunque le falten días) Teodoro trae una carta SORPRESA y el niño la firma sin leerla (no hay números todavía). 2) La sorpresa: al terminar el último cuento que le falte, el día que sea (no vuelve al 26), o desde el 7 de enero con lo que hizo: Teodoro entrega la carta al Niño Jesús («¡Era una carta para Jesús!», aquí va el JSON) y se lee con sus números (cuentos, juegos, estrellas, panes y tiempo, con los íconos del mapa actual) y su firma; Imprimir (A4) y Compartir (historia 9:16). Entre los dos, el ícono de la carta arriba en el mapa cuenta los días del reto por completar (copys: días por completar, nunca «en N días»).',
   'TheoBox en juego (11-nov, se prende y apaga en el panel): USA una TheoBox en cada ruleta para quien completa la semana (una por familia); LATAM una sola en un sorteo al cerrar el camino (cierre pendiente: 24 dic o 6 ene; el MVP cierra el 24 dic, y si es el 6 ene hay que mostrarla también en la gracia). La barra cuenta días fijos en cualquier orden y solo se mira al girar. Copys sin promesas: «Podrías ganar una TheoBox», «Muchos giran, solo uno gana». Pendiente legal: participación gratis para free, «solo uno gana» y permisos de sorteo en LATAM.',
   'TheoBox (gran premio de la ruleta, reemplaza al regalo): una sola para todo el reto; se ve en todas las ruletas y solo sale en la del día 24, una vez (momento ganador al azar decidido por el servidor). Ya ganada, sigue en la rueda en gris. Al ganarla: la rueda se oscurece menos la casilla dorada, «¡Ganaste la TheoBox!», datos de envío en dos pasos (quién la recibe, para un adulto · dirección, con estado y ciudad según el país), «Va en camino» y «Comparte tu premio» (imagen 1080 × 1920 para historias). Con «Ahora no», espera encima de la hoja del día hasta reclamarla. Ya reclamada, el mapa, el inicio (card) y Ajustes («Mis premios») llevan a «Mi TheoBox»: seguimiento por pasos, guía de la paquetería y soporte. Pendiente: a qué países se envía, las bases (legal: el día 24 es de pago para free, nota de Apple 5.3, datos solo del adulto por COPPA), la paquetería y el canal de soporte reales, y guardar los datos en el servidor.',
   'Inicio real de Theo (lienzo «Inicio real», 21 oct): el destacado de Adviento va primero en el héroe, que se desliza entre tres destacados; Misiones Diarias y las filas de cuentos se deslizan de lado.',
   'Misiones Diarias: «Mundos» va primera del 29 nov al 26 dic y queda «✓ Hecha» al terminar el día. Abre Mundos desde Hoy; atrás vuelve a Hoy.',
   'Sin mascota (panel: «Sin mascota»): la barra no trae la pestaña Teodoro y todo lo que llevaba a Teodoro lleva a Hoy.',
   'La barra de pestañas es siempre la del design system de Theo (tabbar.js): clara, ilustrada y la misma en todas las pantallas, también en modo oscuro.',
-  'Los días 18 y 24 tienen ruleta (en el mapa) y juego sorpresa (al final de la trivia): la regla «cada 3 días, y así sigue» cae en días de ruleta.',
+  'Juegos sorpresa apagados en Adviento (11-dic): ningún día abre Memorama, Adivinanza ni Desafío al terminar.',
   'Títulos de la hoja de energía por nivel (dormido, durmiéndose, cansadito, tranquilo, travieso, feliz): el lienzo solo trae el de 5 de 5.',
   'Escena de Teodoro en las 3 piezas del camino (destacado y pieza grande de Hoy, tab Teodoro) según los días sin caminar, de la fiesta a una tragedia chistosa que termina congelado: 0 felicidad explosiva · 1 ¡vamos a la aventura! · 2 listo para salir · 3 café tipo Mona Lisa · 4 impaciente · 5 desesperado (pila en 0) · 6 telaraña · 7 musgo · 8 ventisca · 9 carámbanos · 10 bloque glacial. «Reactivado» la primera vez que la pila sube. Día y noche según el tema. En el mapa Teodoro no cambia.',
   'Plan (US y LATAM igual): el reto es de pago con Theo Premium o el Pase de Adviento (US$19,99, pago único hasta el 6 de enero). Free tiene gratis los días 0 y 1 y dos ganchos por semana, domingo y miércoles: 0, 1, 4, 8, 11, 15, 18, 22, 25 y 26.',
@@ -135,7 +146,7 @@ const DECISIONES = [
   'El Desafío abierto desde el hub del reto no da panes extra: se ganan al marcar «¡Lo hicimos!» en el hub.',
   'Repetir la trivia de un día pasado: si mejora las estrellas gana +10 panes; si no, solo cuenta como práctica.',
   'Al terminar la trivia, Teodoro camina en el mapa al día siguiente y luego aparece «Mañana seguimos».',
-  'Solo los días 1, 2, 3, 4, 9, 11, 17, 18 y 24 tienen trivia (cronograma de contenido). Los demás se completan con la historia, sin estrellas; si toca sorpresa (6, 12, 15, 21) se abre al terminar la historia.',
+  'Solo los días 1, 2, 3, 4, 9, 11, 17, 18 y 24 tienen trivia (cronograma de contenido). Los demás se completan con la historia, sin estrellas.',
   'Trivia: 5 preguntas por día, todas con 4 respuestas; revisión pastoral hecha (exactitud bíblica, una sola respuesta válida, lenguaje para 5–8 años). Falta la aprobación final del equipo de contenido.',
   'Estrellas: 5 de 5 = 3 estrellas · 3 o 4 = 2 · menos = 1. Solo cuenta el primer intento de cada pregunta.',
   'Ruleta (12-nov): 8 casillas: la dorada es el cuarto de Adviento (fondo para el cuarto de Teodoro), el traje de Adviento, el traje de Natividad, 4 de 20 panes y «otra oportunidad». Reemplazan al gorro rojo, la bufanda, el bolso y el cuarto de Nazaret. Con la TheoBox en Adviento prendida (panel › Ajustes, apagada por defecto) la dorada vuelve a ser la TheoBox y el cuarto toma el lugar de «otra oportunidad».',
@@ -355,15 +366,18 @@ function render() {
       + `<div class="p-row p-stack"><span class="p-row-t">Mercado<small>USA: una TheoBox por ruleta · LATAM: una sola, sorteo al cerrar el camino</small></span><div class="p-chips">${[['usa', 'USA'], ['latam', 'LATAM']].map(([v, l]) => `<button data-mercado="${v}" aria-pressed="${(S.mercado || 'usa') === v}">${l}</button>`).join('')}</div></div>`
       : '')
       + fila('Girar otra vez', '<button class="p-btn p-btn-sm" data-act="ruletaOtraVez">Girar</button>', `La de esta semana · días ${RULES.ruleta.join(', ').replace(/, (\d+)$/, ' y $1')}`))}
+    ${grupo('Gran final',
+      `<div class="p-row p-stack"><span class="p-row-t">Idioma<small>Textos de la carta de Teodoro (gran final)</small></span><div class="p-chips">${[['es', 'Español'], ['en', 'English']].map(([v, l]) => `<button data-finidioma="${v}" aria-pressed="${(S.idiomaCarta === 'en' ? 'en' : 'es') === v}">${l}</button>`).join('')}</div></div>`
+      + fila('Ver el cierre', '<button class="p-btn p-btn-sm" data-act="verCierre">Ver</button>', 'Deja los 26 días completos (como quien terminó todo) y abre la carta de Teodoro desde la firma, como al terminar el último día'))}
     ${grupo('iPhone',
       fila('Isla dinámica', sw('isla', S.isla !== false, 'Isla dinámica'))
       + fila('Zonas seguras', sw('zonas', S.zonas, 'Zonas seguras')),
       'iPhone 15 y 16: isla de 126 × 37 pt a 11 pt del borde · zona segura de 59 pt arriba y 34 abajo')}
     ${plegable('aj-reglas', 'Reglas que usa el MVP', `<ul class="p-list">
-      <li><b>Panes</b><small>Contenido +${RULES.panes.contenidoPremium} premium / +${RULES.panes.contenidoFree} free · trivia +${RULES.panes.trivia} · sorpresa +${RULES.panes.sorpresa} · ruleta ${RULES.panes.ruleta}</small></li>
+      <li><b>Panes</b><small>Contenido +${RULES.panes.contenidoPremium} premium / +${RULES.panes.contenidoFree} free · trivia +${RULES.panes.trivia} · ruleta ${RULES.panes.ruleta}</small></li>
       <li><b>Batería</b><small>Cada noche baja una rayita · terminar el día la llena · nunca bloquea</small></li>
       <li><b>Ruleta</b><small>Días ${RULES.ruleta.join(', ')} · al tocarla en el mapa</small></li>
-      <li><b>Sorpresa</b><small>${Object.entries(RULES.sorpresa).map(([d, g]) => `día ${d} ${g}`).join(' · ')} · nunca el mismo día que la ruleta</small></li>
+      <li><b>Sorpresa</b><small>${Object.keys(RULES.sorpresa).length ? Object.entries(RULES.sorpresa).map(([d, g]) => `día ${d} ${g}`).join(' · ') : 'Apagada en Adviento'}</small></li>
       <li><b>Atrasado y regreso</b><small>Puede hacer varios días seguidos hasta alcanzar hoy · regreso tras ${RULES.regresoDias}+ días sin caminar</small></li>
     </ul>`)}`;
   }
@@ -403,6 +417,7 @@ panel.addEventListener('click', e => {
   }
   if (t.dataset.bat) { S.bateria = +t.dataset.bat; save(); go(cur?.name || 'hoy', cur?.params || {}, 'none', { scrollTop: cur?.layer.scrollTop || 0 }); return; }
   if ('premio' in t.dataset) { S.forzarPremio = t.dataset.premio; save(); return; }
+  if (t.dataset.finidioma) { S.idiomaCarta = t.dataset.finidioma; save(); render(); if (/^carta/.test(cur?.name || '')) go(cur.name, cur.params || {}, 'none', { replace: true }); return; }
   if (t.dataset.tbjuego || t.dataset.mercado) {
     if (t.dataset.tbjuego) S.tbJuego = t.dataset.tbjuego === '1'; else S.mercado = t.dataset.mercado;
     save(); render(); if (['mapa', 'hoy', 'teodoro'].includes(cur?.name)) { const { theobox, ...pp } = cur.params || {}; go(cur.name, pp, 'none', { scrollTop: cur.layer.scrollTop }); } return;
@@ -411,7 +426,7 @@ panel.addEventListener('click', e => {
     const v = t.dataset.theobox, paso = ENVIO.indexOf(v); S.theoboxReclamada = paso > 0; S.theobox = paso > 0 ? 'mia' : v; if (paso > 0) S.theoboxPaso = paso;
     save(); render(); if (['mapa', 'hoy', 'ajustes', 'tbMiTheobox'].includes(cur?.name)) go(cur.name, cur.params || {}, 'none', { scrollTop: cur.layer.scrollTop }); return; // el aviso del mapa, la card del inicio y Mi TheoBox cambian
   }
-  if (t.dataset.scen) { const r = REC[+t.dataset.scen]; r.run(); save(); go(r.go, {}, 'fade'); nota(r.t, r.mira); closeMobile(); return; }
+  if (t.dataset.scen) { const r = REC[+t.dataset.scen]; r.run(); save(); go(r.go, r.params || {}, 'fade'); nota(r.t, r.mira); closeMobile(); return; }
   if (t.dataset.go) { go(t.dataset.go, {}, 'fade'); closeMobile(); return; }
   if (t.dataset.file) { go('estatica', { file: t.dataset.file, back: cur?.name !== 'estatica' ? cur?.name : 'hoy', backParams: cur?.params }, 'fade'); closeMobile(); return; }
   const a = t.dataset.act;
@@ -421,6 +436,8 @@ panel.addEventListener('click', e => {
   if (a === 'week') advance(7);
   if (a === 'dayPlus') advance(1);
   if (a === 'dayMinus') retroceder();
+  // el gran final sale solo con los 26 cuentos vistos: deja el camino completo hasta el 25 y llega a Belén como de verdad (día 26 recién visto)
+  if (a === 'verCierre') { day(26, 26)(); save(); render(); abrirCarta('fade'); return; }
   if (a === 'ruletaOtraVez') {
     // la ruleta de la semana en curso (la última que ya llegó): se borra su giro y se abre de nuevo, sin cambiar de día
     const d = [...RULES.ruleta].reverse().find(x => x <= lastDay());
