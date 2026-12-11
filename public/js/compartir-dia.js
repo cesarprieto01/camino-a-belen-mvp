@@ -3,7 +3,7 @@
 // final de lo que se terminó, como ícono arriba a la derecha (fácil de encontrar): «¡Terminaste…!» (video, canción, reto; donde se
 // califica), «¡Ganaron todos!» (juegos en familia) y el imprimible. Lleva a «Invita a otra familia»: la tarjeta para historias
 // (1080 × 1920) ya armada, Compartir (hoja de compartir del teléfono con la imagen, el texto y el enlace) y Guardar imagen.
-// La tarjeta (Figma «Compartir · logros del niño», opción A, 10-dic): el mundo del handoff de Adviento (cielo de noche, logo, Teodoro entre
+// La tarjeta: desde el 11-dic es la opción B de «Compartir · v2 · datos del reto» (34:2403). Antes (Figma «Compartir · logros del niño», opción A, 10-dic): el mundo del handoff de Adviento (cielo de noche, logo, Teodoro entre
 // cuentos y tesoros), «Así preparamos la Navidad en familia» y tres logros reales del camino (los mismos números de la carta de Teodoro),
 // y el cierre de Theo: ícono, logo dorado, qué es la app y «¡Descarga Theo ahora!» (botón como lo dejó César en Figma). No depende del día
 // ni del tipo de contenido: es una sola plantilla. El titular cuenta lo que vivió la familia sin presumir: le da a otro papá creyente una
@@ -22,10 +22,12 @@ const THEO_ICONO = C + 'theo-icono.webp', THEO_LOGO = C + 'theo-logo-oro.webp'; 
 export const TXT = {
   boton: 'Compartir',
   kicker: n => `DÍA ${n} DE 26`,
-  titular: 'Así preparamos la Navidad en familia',
+  titular: 'Únete junto a mí este Adviento', // opción B del Figma (César, 11-dic): invita quien comparte
+  dia: n => `Día ${n} de 26`,
+  reto: [{ n: 26, txt: 'días' }, { n: 16, txt: 'historias<br>de la Biblia' }, { n: 9, txt: 'trivias<br>bíblicas' }], // datos fijos del reto, no de la familia
   theo: 'La app para acercar a los niños a la Biblia',
-  cta: '¡Descarga Theo ahora!',
-  mensaje: () => 'Así preparamos la Navidad en familia: historias de la Biblia, canciones y juegos con Teodoro camino a Belén. Descarga Theo gratis:',
+  cta: 'Descarga Theo gratis',
+  mensaje: () => 'Únete junto a mí este Adviento: 26 días con historias de la Biblia, canciones y trivias con Teodoro camino a Belén. Descarga Theo gratis:',
   guardada: ['Imagen guardada', 'Súbela a tus historias'],
   error: ['Compartir', 'No se pudo armar la imagen'],
 };
@@ -53,25 +55,26 @@ export function logros() {
 }
 
 /** La tarjeta para historias como DOM de 360 × 640 (se fotografía a ×3 = 1080 × 1920). Es la misma para cualquier día y contenido. */
-export function tarjetaDia() {
+export function tarjetaDia(n = 1) {
   const el = document.createElement('div');
   el.className = 'cd-historia';
-  // números grandes sin íconos (los del mapa son de otra época), separados por filetes finos
-  const datos = logros().map((l, i) => `${i ? '<i style="flex:none;width:1px;height:44px;background:rgba(245,219,120,.35)"></i>' : ''}<div style="flex:none;width:${l.ver ? 118 : 92}px;display:flex;flex-direction:column;align-items:center;gap:5px">
-      <b style="white-space:nowrap;font-weight:700;font-size:28px;line-height:1;letter-spacing:-.02em;color:#F5DB78">${l.ver || l.n}</b>
+  // opción B del Figma (34:2403): los datos del reto (no los de la familia), números grandes separados por filetes finos y sin botón
+  const datos = TXT.reto.map((l, i) => `${i ? '<i style="flex:none;width:1px;height:44px;background:rgba(245,219,120,.35);align-self:center"></i>' : ''}<div style="flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:5px">
+      <b style="white-space:nowrap;font-weight:700;font-size:28px;line-height:1;letter-spacing:-.02em;color:#F5DB78">${l.n}</b>
       <span style="font-size:12.5px;line-height:1.2;color:#FFFFFF;text-align:center">${l.txt}</span></div>`).join('');
-  const centro = 'position:absolute;left:50%;transform:translateX(-50%)';
+  const centro = 'position:absolute;left:50%;transform:translateX(-50%)', fuente = "font-family:'Neue Montreal','Mulish',sans-serif";
   el.innerHTML = `
   <img src="${FONDO}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
-  <img src="${LOGO_ADVIENTO}" alt="El Adviento más grande del mundo" style="${centro};top:76px;width:118px">
-  <img src="${TEODORO}" alt="" style="${centro};top:136px;width:160px">
-  <div style="position:absolute;left:20px;right:20px;top:302px;text-align:center;font-family:'Neue Montreal','Mulish',sans-serif;font-weight:700;font-size:25px;line-height:1.1;letter-spacing:-.01em;color:#F5DB78;text-wrap:balance">${esc(TXT.titular)}</div>
-  <div style="position:absolute;left:16px;right:16px;top:374px;display:flex;gap:6px;align-items:center;justify-content:center;font-family:'Neue Montreal','Mulish',sans-serif">${datos}</div>
-  <div style="position:absolute;left:0;right:0;top:458px;display:flex;align-items:center;justify-content:center;gap:10px">
+  <img src="${LOGO_ADVIENTO}" alt="El Adviento más grande del mundo" style="${centro};top:74px;width:118px">
+  <img src="${TEODORO}" alt="" style="${centro};top:134px;width:156px">
+  <div style="position:absolute;left:20px;right:20px;top:303px;text-align:center;${fuente};font-size:12px;line-height:1.2;color:rgba(255,255,255,.72)">${esc(TXT.dia(n))}</div>
+  <div style="position:absolute;left:62px;right:62px;top:320px;text-align:center;${fuente};font-weight:700;font-size:24px;line-height:1.12;letter-spacing:-.01em;color:#F5DB78;text-wrap:balance">${esc(TXT.titular)}</div>
+  <div style="position:absolute;left:16px;right:16px;top:398px;display:flex;gap:6px;align-items:flex-start;justify-content:center;${fuente}">${datos}</div>
+  <div style="position:absolute;left:0;right:0;top:468px;display:flex;align-items:center;justify-content:center;gap:10px">
     <img src="${THEO_ICONO}" alt="" style="width:34px;height:34px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.35)"><img src="${THEO_LOGO}" alt="Theo" style="height:26px;width:auto">
   </div>
-  <div style="position:absolute;left:20px;right:20px;top:498px;text-align:center;font-family:'Neue Montreal','Mulish',sans-serif;font-size:13px;line-height:1.2;color:#FFFFFF">${esc(TXT.theo)}</div>
-  <div style="position:absolute;left:59px;width:242px;top:521px;height:36px;background:#F5DB78;display:flex;align-items:center;justify-content:center;font-family:'Neue Montreal','Mulish',sans-serif;font-weight:700;font-size:16px;color:#06325A">${esc(TXT.cta)}</div>`;
+  <div style="position:absolute;left:20px;right:20px;top:510px;text-align:center;${fuente};font-size:13px;line-height:1.2;color:#FFFFFF">${esc(TXT.theo)}</div>
+  <div style="position:absolute;left:20px;right:20px;top:532px;text-align:center;${fuente};font-weight:500;font-size:14px;line-height:1.2;color:#F5DB78">${esc(TXT.cta)}</div>`;
   return el;
 }
 
@@ -79,9 +82,9 @@ export function tarjetaDia() {
 const cache = new Map();
 const archivo = (n, tipo) => `adviento-dia-${n}${tipo === 'imprimible' ? '-imprimible' : ''}.png`;
 export function imagenDia(n, tipo = 'contenido') {
-  const k = `${n}·${tipo}·${JSON.stringify(logros().map(l => l.n))}`;
+  const k = `${n}·${tipo}`;
   if (!cache.has(k)) {
-    const p = aPng(tarjetaDia()).then(async url => ({ url, file: new File([await (await fetch(url)).blob()], archivo(n, tipo), { type: 'image/png' }) }));
+    const p = aPng(tarjetaDia(n)).then(async url => ({ url, file: new File([await (await fetch(url)).blob()], archivo(n, tipo), { type: 'image/png' }) }));
     p.catch(() => cache.delete(k));
     cache.set(k, p);
   }
