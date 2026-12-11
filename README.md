@@ -3,6 +3,7 @@
 Prototipo navegable de **Adviento** («El Adviento más grande del mundo»): 26 días de camino hasta Belén con Teodoro, el burrito de la app Theo, para familias católicas. Antes se llamó «Camino a Belén»; el repositorio y la URL conservan ese nombre.
 
 - En vivo: https://camino-a-belen-mvp.vercel.app
+- Qué cambió y cuándo: [CAMBIOS.md](CAMBIOS.md).
 - Lo publicado sale de la rama `mvp` (`main` quedó atrás). Se publica a mano desde un commit, nunca con archivos sin commit: `git archive <commit> | tar -x -C <carpeta limpia>`, copiar `.vercel/` ahí y `vercel deploy --prod --yes`; después se comparan los md5 de los archivos en producción con los del commit.
 
 ## Correrlo
@@ -28,7 +29,8 @@ public/            la app (HTML, CSS y JavaScript sin framework)
   js/flow.js       Hoy, destacado y pósters de temporada, tab Teodoro, Mundos, reproductor, retos, premios, ruleta
   js/theobox.js    TheoBox, el gran premio de la ruleta: «¡Ganaste!», datos de envío en dos pasos, «Va en camino», «Comparte tu premio», «Mi TheoBox» y Ajustes (pantallas screens/TB-*.html, claras en TB-*-claro.html)
   js/map.js        el mapa del camino (diseño «Mapa Diozen» del Figma) y la hoja de cada día
-  js/games.js      trivia, memorama, adivinanza, desafío en familia y calificación
+  js/games.js      trivia y su final, juegos en familia, calificación y los juegos sorpresa (apagados)
+  js/compartir-dia.js  compartir: «Invita a otra familia», la imagen 9:16 del reto y las piezas del cierre del día
   js/carta.js      la carta de Teodoro (el gran final): compromiso del día 7, firma, carta bloqueada, sorpresa, la carta con sus números,
                    Imprimir (PDF A4) y Compartir (imagen 9:16), y su ícono arriba en el mapa (ver «La carta de Teodoro»)
   js/carta-motion.js  la coreografía de logro de la carta: resortes interrumpibles, sonidos y confeti; respeta movimiento reducido
@@ -100,9 +102,50 @@ Las animaciones son Lottie (lottie-web 5.12.2, versión light, en `vendor/`) hec
 
 Desde el 1-dic la trivia de día usa `assets/fondo-trivia-dia.webp`: la misma diagramación que el fondo de noche (pueblo y colina arriba), para que Teodoro se vea parado sobre la colina y no flotando. Lo cambia `fondoTrivia()` en `js/games.js` (trivia y fin de trivia), que además escala el fondo sin deformarlo para que el piso del pueblo (y = 548 de 1846, constante `PISO`) quede justo donde pisa Teodoro (el borde de arriba de la burbuja): desde abajo al centro si hay que subirlo (trivia de texto) y desde arriba al centro si hay que bajarlo (trivia con imágenes); los demás juegos siguen con el fondo de día de siempre. Original en Drive: «01 PARA LA APP / 05 trivia / 1 Pregunta / fondo-trivia-dia@3x.jpg / @2x» y el maestro en «03 MAESTROS».
 
+### Cierre del día
+
+Así termina cada día desde el 11-dic (feedback de Rodrigo y César). Las tres pantallas de cierre tienen el mismo orden: un solo botón lleno, el amarillo «Compartir desafío», y debajo las salidas, más livianas. Todas son pantallas de paso: al volver de compartir se reabren con `vuelta: true`, sin repetir confeti, sonidos ni panes.
+
+| Pantalla | Cuándo sale | Botones (de arriba abajo) | Código |
+|---|---|---|---|
+| «Un paso más hacia Belén» | Días sin trivia, al terminar el video, la canción o el reto | «Compartir desafío» · «Volver al camino» (texto) | `register('completado')` en `js/flow.js` |
+| «¿Jugamos a la trivia?» | Días con trivia, al terminar el contenido | «¡A jugar!» · «Ahora no», más el ícono de compartir arriba a la derecha (a la altura de la X; la píldora de panes se corre a su izquierda) | `register('completado')` en `js/flow.js` |
+| Fin de la trivia | Al responder la 5.ª pregunta | «Compartir desafío» · «Volver al camino» (botón suave, de vidrio) · «Jugar otra vez» (texto, al fondo) | `register('triviaFin')` en `js/games.js` |
+| «¡Ganaron todos!» | Juegos en familia (días 7, 14 y 21) | «Compartir desafío» · «Jugar otra vez» y la frase de la familia («¡Nos abrazamos!» / «¡Lo hicimos!»), que lleva al camino, como texto | `register('juegoFin')` en `js/games.js` |
+
+**Fin de la trivia, a pantalla completa** (usa la plantilla `S-06-Completado(-oscuro)` y le quita lo que no va):
+
+- El cielo ocupa toda la pantalla, con un velo suave abajo para que se lean los botones (`cieloCompleto()` en `js/compartir-dia.js`; también lo usa «Un paso más hacia Belén»).
+- Arriba, sin repetir «trivia» dos veces: antetítulo con el resultado («4 de 5 a la primera») y el título según las estrellas: «¡Trivia perfecta!», «¡Gran trivia!», «¡Buen intento!» o, si al repetirla le fue peor, «¡Sigues con N estrellas!».
+- Debajo, las 3 estrellas (las ganadas doradas con su halo; entran una tras otra con su nota) y abajo Teodoro saltando en bucle (Lottie).
+- El dibujo quieto de Teodoro no se muestra: su pose no es la del primer cuadro y se veía el cambio. La animación se precarga desde la trivia (`precargar(CELEBRA)`) y el dibujo solo vuelve si la animación no carga en 2,5 s o el teléfono pide menos movimiento.
+- Panes arriba a la derecha (`+10`); el intro (día 0) no da panes. En el día 0 no hay compartir: el amarillo es «Volver al camino».
+- Los juegos sorpresa están apagados (`RULES.sorpresa = {}` en `js/data.js`), así que el fin de la trivia ya no ofrece «Ir al juego sorpresa».
+
 ### Compartir
 
-Desde el 10-dic (punto 3 de «Reto de Adviento 2026 · Mejoras», Rodrigo; ajustado ese mismo día con el feedback de César). **Dónde:** un ícono de compartir arriba a la derecha (44 × 44, a la altura de la X; donde iOS pone «Compartir») en las pantallas finales de lo que se terminó: «¡Terminaste…!» (video, canción, reto; la de la calificación; la píldora de panes se corre a su izquierda), «¡Ganaron todos!» (juegos en familia) y el imprimible. Ya no va en «Mañana seguimos». Lleva a «Invita a otra familia» (`compartirDia`, pantallas `CD-Compartir(-claro)`): la vista previa de la tarjeta, «Compartir» (hoja del teléfono con la imagen, el texto y el enlace) y «Guardar imagen». Al cerrar vuelve a la pantalla final (son pantallas de paso: se vuelve a mano con `vuelta: true`, sin repetir confeti ni panes). **La tarjeta (1080 × 1920, `tarjetaDia()` en `js/compartir-dia.js`), pensada como pieza de marketing:** logo «El Adviento más grande del mundo», «DÍA N DE 26» con el avance en 26 puntos, la imagen del contenido con una tarjeta blanca flotante de tipo (estilo onboarding de la TheoBox): video o Evangelio (con botón de play), canción, reto, juego o imprimible (la hoja sobre blanco); la frase del día; y el cierre de la app: ícono de Theo, logo de Theo, «Vive el Adviento con nosotros» y el botón «Descargar Adviento» (`assets/compartir/`). Siempre de noche, sin el nombre del niño, todo entre y=83 y y=557 de 640 (zona segura de historias de Instagram: 250 px arriba y abajo). Teodoro celebrando con estrellas (`a98be2e…`) ya no va en la tarjeta. **En la app:** el enlace es el deeplink al registro del reto (THEO-3597 / 3596) y se mide con `eng_quest_share_click` (`entry_point` = `day_completed`, `game_completed` o `printable`).
+Desde el 10-dic (punto 3 de «Reto de Adviento 2026 · Mejoras», Rodrigo) y rehecho el 11-dic. **Dónde:** el botón amarillo «Compartir desafío» de los cierres del día (ver la tabla de arriba) y el ícono de compartir de «¿Jugamos a la trivia?» y del imprimible. Todos llevan a «Invita a otra familia» (`compartirDia`, pantallas `screens/CD-Compartir(-claro).html`) con `abrirCompartir(n, tipo)`; el texto del botón está en `TXT_BOTON_COMPARTIR`.
+
+**«Invita a otra familia»:** antetítulo «DÍA N DE 26», «Invita a otra familia», «Que más familias preparen el corazón para Jesús», la vista previa de la imagen (girada −4°, flotando), «Compartir desafío» (la hoja del teléfono con la imagen, el texto y el enlace) y «Guardar imagen». Con los colores del MVP y todo en Neue Montreal, sin cafés ni dorados:
+
+| | Claro | Oscuro |
+|---|---|---|
+| Fondo | degradado `#FFFFFF` → `#E2F3F7` | degradado `#00082B` → `#02254F` |
+| Antetítulo | `#0B748A` | `#F5DB78` |
+| Titular | todo `#06325A` | blanco, con «otra familia» en `#F5DB78` |
+| «Guardar imagen» | `#0B748A` | blanco |
+
+Rayos al 7 % (`.cd-rayos`), halo y sombra del botón en `#F5DB78`. Diseño en Figma: archivo «Trivia Adviento - Mockup», sección «Compartir · pantalla “Invita a otra familia” (MVP 11-dic)» (`36:2636`).
+
+**La imagen (1080 × 1920, `tarjetaDia(n)` en `js/compartir-dia.js`): opción B de «Compartir · v2 · datos del reto» (Figma `34:2403`).** Invita quien comparte, con los datos fijos del reto en vez de los logros de la familia (feedback de Rodrigo, 11-dic; la opción A, «Únete hoy al reto de Adviento», quedó descartada):
+
+- Fondo de noche, logo «El Adviento más grande del mundo» y Teodoro con los tesoros (`assets/compartir/`).
+- «Día N de 26», pequeño (lo único que cambia según el día).
+- «Únete junto a mí este Adviento», en dos líneas.
+- 26 días · 16 historias de la Biblia · 9 trivias bíblicas (`TXT.reto`; son los números reales del reto: 16 videos y 9 trivias).
+- Ícono y logo de Theo, «La app para acercar a los niños a la Biblia» y «Descarga Theo gratis» como texto amarillo, sin botón.
+
+Siempre de noche, sin el nombre del niño, todo dentro de la zona segura de las historias de Instagram. El texto que acompaña la imagen está en `TXT.mensaje`. **En la app:** el enlace es el deeplink al registro del reto (THEO-3597 / 3596) y se mide con `eng_quest_share_click` (`entry_point` = `day_completed`, `game_completed` o `printable`; falta definir con producto el del fin de la trivia).
 
 ### La carta de Teodoro (el gran final)
 
@@ -136,13 +179,13 @@ Del 31 de diciembre al 6 de enero, si faltan cuentos, debajo de la card amarilla
 - **Calendario:** 26 días, del domingo 29 de noviembre al 24 de diciembre. Antes del 29 hay invitación y cuenta regresiva, y el 28 (día 0, un día antes) además se abre el intro en la casa del mapa: video y trivia de presentación con sus 3 estrellas, sin panes; Teodoro espera ahí y el 29 camina al día 1.
 - **Pre registro (antes del 29, flujo 1 del lienzo «Pre registro · artes»):** el inicio trae el póster «El Adviento más grande del mundo» y la card de Adviento detrás de un vidrio empañado con «Únete al reto»; al abrir la app sale el pop-up con la cuenta regresiva. Al unirse (desde el pop-up o la card) se abre «¡Ya estás dentro!»; con «Volver al inicio» (o «Volver al cuarto de Teodoro» si se unió desde el cuarto) vuelve a donde estaba y ahí el vidrio se limpia y aparece Teodoro de espaldas mirando el pesebre. El vidrio también se limpia con el dedo, libre (arranca donde sea, también fuera del vidrio, y en cualquier dirección): lo que se arrastra se despeja; al despejar ~42 % se revela todo y se abre «¡Ya estás dentro!», igual que con «Únete al reto» (al volver, la card ya está limpia). Tocarlo sin arrastrar abre el pop-up. Para iOS hay un componente de referencia en `ios/VidrioEmpanado.swift` (guía en `ios/LEEME.md`). La card del tab Teodoro es siempre la misma del inicio. El destacado del inicio es el póster del evento («El Adviento más grande del mundo», con su logo) hasta que la familia EMPIEZA el reto: es su publicidad. Lo ve quien no se ha unido (también después del 29 y en la gracia, con «Unirme gratis») y quien se unió pero aún no ve ningún día («Seguir la aventura» antes del 29, «Iniciar la aventura» desde el 29). Cuando ya vio su primer día, entra el póster de la temporada. Ya dentro, «Seguir la aventura» abre Mundos con la cuenta regresiva.
 - **Cada día:** un contenido (historia, video o canción). Trivia solo los días 1, 2, 3, 4, 9, 11, 17, 18 y 24 (5 preguntas, 4 respuestas); los demás días no tienen estrellas.
-- **Juego sorpresa** cada 3 días: Memorama, Adivinanza y Desafío en familia.
+- **Juegos sorpresa: apagados en Adviento** (11-dic). El código sigue (Memorama, Adivinanza y Desafío en familia, `js/games.js`); para prenderlos otra vez se llena `RULES.sorpresa` en `js/data.js` (el valor anterior está en el comentario).
 - **Ruleta** de 8 casillas los días 4, 11, 18 y 24, solo al tocarla en el mapa y después de ver el cuento de su día (antes dice «Termina el día N»; en el recuerdo, «Cerrada»): fondo nuevo, prenda al azar, prenda de la semana, otra oportunidad y panes.
 - **Energía de Teodoro:** un contenido lo deja lleno; cada día sin caminar baja una rayita y cambia su escena (`assets/pila`, de feliz a congelado en 10 días). Teodoro siempre está en el día del calendario, aunque la familia vaya atrasada.
 - **Gracia:** del 25 de diciembre al 6 de enero se puede terminar el camino («Quedan N días»); los últimos 7 días Mundos lo cuenta bajo la card de Adviento. Desde el 7 de enero queda como recuerdo (y la carta firmada se abre con lo que hizo).
 - **Free y Premium (igual en US y LATAM):** gratis los días 0, 1, 4, 8, 11, 15, 18, 22, 25 y 26; el resto con Theo Premium o el Pase de Adviento (US$19,99, pago único).
 - **Destacado del inicio:** del 29 de noviembre al 6 de enero es el póster de la temporada (Esperanza, Paz, Alegría, Amor, Nochebuena, «¡Feliz Navidad!» solo el 25 y Tiempo de Navidad). La energía de Teodoro se ve en la pieza grande de Hoy y en el tab Teodoro.
-- Al terminar cada video o canción: «¿Te gustó…?» con 5 estrellas y Compartir.
+- Al terminar cada video o canción: «¿Te gustó…?» con 5 estrellas y el cierre del día (ver «Cierre del día»).
 - **TheoBox (gran premio de la ruleta):** una sola para todo el reto, en la casilla dorada; solo sale en la ruleta del día 24, una vez (en la app la decide el servidor; en el panel, «Qué sale al girar › TheoBox»). Al salir, la rueda se oscurece menos la casilla dorada («¡Cayó en la dorada!») y se abre «¡Ganaste la TheoBox!» → «Reclamar mi TheoBox» → quién la recibe (para un adulto) → dirección (estado y ciudad según el país) → «Va en camino» → «Comparte tu premio» con la imagen para historias (assets/theobox/historia.jpg, 1080 × 1920; se comparte con las opciones del teléfono o se guarda). Abajo lleva el ícono de la app y el logo dorado de Theo, siempre sobre blanco (assets/marca/); la imagen sale de tools/historia-theobox.html con `node tools/historia-theobox.mjs`. Con «Ahora no», la TheoBox espera en vidrio encima de la hoja del día hasta reclamarla. Ya reclamada, mientras viaja (`S.theoboxPaso`: 2 la preparan, 3 salió, 4 llegó) el mismo aviso del mapa dice «Tu TheoBox va en camino · Ver envío», el inicio muestra una card entre Adviento y Misiones Diarias, y el engrane abre Ajustes con «Mis premios › Mi TheoBox»; los tres llevan a «Mi TheoBox» (seguimiento por pasos, guía de la paquetería desde que sale, a quién se entrega y soporte). Cada pantalla tiene versión clara y oscura. En el panel: «TheoBox (gran premio)» llega hasta «Salió hacia la casa» y «Ya llegó». Diseño aprobado en el lienzo «TheoBox · Gran premio».
 - **Sonido** (propuesta de diseño sonoro en Drive «05 MUSICA»): el mapa con «Burrito Sabanero» de Teodoro (al 12,5 % del master, muy ambiental) y las trivias y actividades con «Quiet Snow Village»; igual de día y de noche. En modo noche el ícono de silencio queda blanco también al tocarlo. La música se aparta cuando habla Teodoro o gira la ruleta, baja sola si nadie toca y calla donde habla la familia (adivinanza, «Busquen la estrella»). Ritual del día: Teodoro camina en silencio, dice «¡Vamos a la aventura!» y entra la canción; en «Mañana seguimos» se despide con su final. 9 reacciones de voz de Teodoro, sin globos de texto, con reglas (una a la vez, 8 s entre voces, 6 de paso al día, nunca la misma seguida, nunca encima de un diálogo de la canción), 8 efectos sintetizados y el motivo «La estrella de Teodoro». El botón de silencio calla la música y las reacciones de voz de Teodoro (los efectos siguen). En la carta de Teodoro suena la ambiental de las trivias más alta (ver «La carta de Teodoro»). Cambiar de pantalla cuenta como actividad para el reposo: después de un video largo sin tocar, la música no entra callada.
 
@@ -166,6 +209,6 @@ BASE=https://camino-a-belen-mvp.vercel.app node tools/carta-flujo.mjs /tmp/carta
 
 ## Dónde está lo demás
 
-En Drive, carpeta «Adviento 2026»: todas las imágenes ordenadas por sección y con índice, capturas de cada pantalla, el flujo y las decisiones, las escenas de Teodoro, los pósters de temporada, la música y los archivos fuente del lienzo. El lienzo de diseño es el artefacto «Theo Quest · Camino a Belén» de Claude.
+En Drive, carpeta «Adviento 2026»: todas las imágenes ordenadas por sección y con índice, capturas de cada pantalla, el flujo y las decisiones, las escenas de Teodoro, los pósters de temporada, la música y los archivos fuente del lienzo. El lienzo de diseño es el artefacto «Theo Quest · Camino a Belén» de Claude. Las pantallas nuevas de diciembre (compartir, cierre del día) están en el Figma «Trivia Adviento - Mockup».
 
 El contenido, las ilustraciones y la marca Theo pertenecen a Familify.

@@ -19,8 +19,10 @@ await p.evaluate(() => localStorage.clear());
 await p.reload(); await p.waitForSelector('#viewport .layer', { timeout: 20000 }); await p.waitForTimeout(600);
 // la app arranca desde cero; los recorridos (salvo «inicio») parten del día 9 con 8 días hechos
 // cada recorrido (salvo «inicio» y «completo») arranca del mismo estado, aunque se corran varios seguidos
+// los juegos sorpresa están apagados en Adviento (RULES.sorpresa = {}, 11-dic); sus recorridos los prenden solo en la página de prueba
+const prenderSorpresas = () => p.evaluate(async () => { const { RULES } = await import('/js/data.js'); Object.assign(RULES.sorpresa, { 3: 'memorama', 6: 'adivinanza', 9: 'desafio', 12: 'memorama', 15: 'adivinanza', 18: 'desafio', 21: 'memorama', 24: 'adivinanza' }); });
 const base = async () => {
-  await p.evaluate(async () => { const c = await import('/js/core.js'); c.reset({ hoy: 9, inscrito: true, teaserVisto: true, panes: 120, theoboxAdviento: false }); for (let d = 0; d <= 8; d++) c.S.completos[d] = { contenido: true, trivia: d > 0, estrellas: d ? 2 : 0 }; [3, 6].forEach(d => c.S.sorpresas[d] = 'hecha'); c.S.ruletas[4] = 'adviento'; c.S.prendas = ['adviento']; c.S.traje = 'adviento'; c.S.prendasVistas = 1; c.save(); c.clearHistory(); c.go('hoy', {}, 'none', { tab: true }); }); // la ruleta 1 ya dio la bienvenida (traje de Adviento)
+  await p.evaluate(async () => { const c = await import('/js/core.js'); c.reset({ hoy: 9, inscrito: true, teaserVisto: true, panes: 120, theoboxAdviento: false }); for (let d = 0; d <= 8; d++) c.S.completos[d] = { contenido: true, trivia: d > 0, estrellas: d ? 2 : 0 }; [3, 6].forEach(d => c.S.sorpresas[d] = 'hecha'); c.S.ruletas[4] = 'adviento'; c.S.carta = { vista: false, firma: null, color: 1, firmadaDia: null, pospuesta: false, saltoFirma: false, abierta: false, compromisoVisto: true }; c.S.prendas = ['adviento']; c.S.traje = 'adviento'; c.S.prendasVistas = 1; c.save(); c.clearHistory(); c.go('hoy', {}, 'none', { tab: true }); }); // la ruleta 1 ya dio la bienvenida (traje de Adviento)
   await p.waitForTimeout(900);
 };
 let k = 0;
@@ -151,9 +153,7 @@ const flows = {
     await p.waitForTimeout(9500); await shot('completado'); await rate('dia'); await shot('calificado');
     await tap('¡A jugar!'); await shot('trivia');
     await answerTrivia(); await shot('trivia-fin');
-    await tap('Ahora no'); await p.waitForTimeout(1500); await shot('mapa-avanza');
-    await shot('mapa-sorpresa');
-    await tap('Atrás'); await shot('hoy-sorpresa');
+    await tap('Volver al camino'); await p.waitForTimeout(1500); await shot('mapa-avanza'); // abre «Mañana seguimos» sobre el mapa
   },
   // la ruleta solo se juega tocándola en el mapa: día 11 → tocar la ruleta → girar → premio → vuelve al mapa
   async ruleta() {
@@ -254,14 +254,11 @@ const flows = {
     if (await p.evaluate(() => !!document.querySelector('#viewport .layer:last-child .tb-inicio'))) errs.push('ya entregada, el inicio sigue mostrando la card');
   },
   async memorama() {
+    await prenderSorpresas();
     await scenario('Memorama'); await shot('mapa');
-    await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.completos[3] = { contenido: true }; c.save(); });
-    await p.evaluate(async () => { const c = await import('/js/core.js'); c.go('trivia', { day: 3, i: 4, ok: 4 }); });
-    await p.waitForTimeout(800);
-    const info = await p.evaluate(async () => { const { TRIVIA } = await import('/js/data.js'); const q = TRIVIA[3][4]; return { a: q.a, o: q.o.map(o => o.t || o) }; });
-    if (Array.isArray(info.a)) { for (const i of info.a) await tap(info.o[i]); await tap('Comprobar'); } else await tap(info.o[info.a]);
-    await tap('Ver resultado'); await shot('fin-sorpresa');
-    await tap('Ir al juego sorpresa'); await shot('memorama-reglas');
+    // el fin de la trivia ya no ofrece el juego sorpresa (apagado en Adviento): se entra directo a sus reglas
+    await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.completos[3] = { contenido: true, trivia: true, estrellas: 2 }; c.save(); c.go('memoramaReglas', { day: 3 }); });
+    await p.waitForTimeout(800); await shot('memorama-reglas');
     await tap('¡A jugar!'); await shot('memorama');
     // resolver: voltear por parejas
     const n = await p.evaluate(() => document.querySelectorAll('.mm-card').length);
@@ -274,6 +271,7 @@ const flows = {
     await shot('memorama-hecho'); await p.waitForTimeout(1500); await shot('memorama-fin');
   },
   async adivinanza() {
+    await prenderSorpresas();
     await scenario('Adivinanza');
     await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.completos[7] = { contenido: true, trivia: true, estrellas: 2 }; c.save(); c.go('adivinanzaIntro', { day: 7 }); });
     await shot('intro'); await tap('¡A jugar!'); await shot('listos'); await tap('¿Listos?'); await shot('juego');
@@ -281,6 +279,7 @@ const flows = {
     await shot('fin');
   },
   async desafio() {
+    await prenderSorpresas();
     await p.evaluate(async () => { const c = await import('/js/core.js'); c.go('desafioIntro', { day: 9 }); });
     await shot('intro'); await tap('¡Vamos!'); await shot('carta'); await tap('Sacar otra carta'); await shot('otra'); await p.evaluate(() => [...document.querySelectorAll('#viewport .layer:last-child a')].find(a => a.textContent.trim().startsWith('¡Lo hicimos'))?.click()); await p.waitForTimeout(200);
     if ((await screen()) !== 'desafio') errs.push('«¡Lo hicimos!» no celebra en la carta: pasó directo a ' + await screen());
@@ -466,7 +465,7 @@ const flows = {
           case 'juegoPasos': if (!(await tap('¡Listos, a jugar!'))) { errs.pop(); await tap('Siguiente'); } break;
           case 'juegoCarta': await tap('Terminamos'); break;
           case 'juegoFin': await p.evaluate(() => document.querySelector('#viewport .layer:last-child [data-back]')?.click()); await p.waitForTimeout(1200); break;
-          case 'completado': { if (await p.evaluate(() => !!document.querySelector('#viewport .layer:last-child .rate-row'))) await rate(`día ${d}`); const t = await p.evaluate(() => [...document.querySelectorAll('#viewport .layer:last-child a')].map(a => a.textContent.trim()).find(x => /^(¡A jugar!|Ir al juego sorpresa|Volver al camino)$/.test(x))); await tap(t || '¡A jugar!'); break; }
+          case 'completado': { if (await p.evaluate(() => !!document.querySelector('#viewport .layer:last-child .rate-row'))) await rate(`día ${d}`); const t = await p.evaluate(() => [...document.querySelectorAll('#viewport .layer:last-child a')].map(a => a.textContent.trim()).find(x => /^(¡A jugar!|Ir al juego sorpresa|Volver al camino|Compartir desafío)$/.test(x))); await tap(t || '¡A jugar!'); break; }
           case 'trivia': await answerTrivia(); break;
           case 'triviaFin': if (!(await tap('Ir al juego sorpresa'))) { errs.pop(); await tap('Volver al camino'); } break;
           case 'memoramaReglas': await clickYellow(); break;
@@ -604,7 +603,8 @@ const flows = {
     const st = await p.evaluate(async () => { const c = await import('/js/core.js'); return { done: c.isDone(10), st: c.stars(10), act: c.activeDay() }; });
     if (!st.done || st.st || st.act != null) errs.push('el día 10 sin trivia no queda completo: ' + JSON.stringify(st));
     await tap('Volver al camino'); await p.waitForTimeout(3500);
-    if (!['mapa', 'cerrado'].includes(await screen())) errs.push('tras un día sin trivia no vuelve al mapa: ' + await screen());
+    if (!['mapa', 'cerrado', 'cartaSecreta'].includes(await screen())) errs.push('tras un día sin trivia no vuelve al mapa: ' + await screen()); // cartaSecreta: el compromiso del día 7
+    await prenderSorpresas(); // lo que sigue prueba el juego sorpresa del día 12 (apagado en Adviento)
     await shot('mapa-sin-trivia');
     await p.evaluate(async () => { const c = await import('/js/core.js'); c.reset({ hoy: 12, inscrito: true, teaserVisto: true }); for (let d = 0; d <= 11; d++) c.S.completos[d] = { contenido: true, trivia: true, estrellas: 2 }; c.save(); c.clearHistory(); c.go('completado', { day: 12 }, 'none'); c.S.completos[12] = { contenido: true }; c.save(); });
     await p.waitForTimeout(1200); await shot('completado-sorpresa');
@@ -765,7 +765,7 @@ const flows = {
       if (!st.hecho) errs.push(`día ${n}: «Terminamos» no completa el día`);
       if (st.panes <= panes0) errs.push(`día ${n}: no sumó panes (${panes0} → ${st.panes})`);
       await tap(n === 7 ? '¡Nos abrazamos!' : '¡Lo hicimos!'); await p.waitForTimeout(1400);
-      const fin = await screen(); if (n === 21 ? fin !== 'memoramaReglas' : !['mapa', 'cerrado'].includes(fin)) errs.push(`día ${n}: tras «¡Ganaron todos!» va a ${fin}`);
+      const fin = await screen(); if (!['mapa', 'cerrado', 'cartaSecreta'].includes(fin)) errs.push(`día ${n}: tras «¡Ganaron todos!» va a ${fin}`); // cartaSecreta: el compromiso del día 7 si aún no firmó
     }
   },
   async premios() {

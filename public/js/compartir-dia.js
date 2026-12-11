@@ -125,7 +125,7 @@ export function abrirCompartir(n, tipo = 'contenido') {
   const volver = cur && DE_PASO.has(cur.name) ? { name: cur.name, params: { ...cur.params, vuelta: true } } : null;
   go('compartirDia', { day: n, tipo, volver }, 'push');
 }
-export const TXT_BOTON_COMPARTIR = 'Compartir mi experiencia';
+export const TXT_BOTON_COMPARTIR = 'Compartir desafío'; // César, 11-dic (antes «Compartir mi experiencia»)
 /** Cierre del día (fin de la trivia y «Un paso más hacia Belén»): el cielo ocupa toda la pantalla, con un velo suave abajo
  *  para que se lean los botones (antes se cortaba a 560 pt y abajo quedaba un bloque liso). */
 export function cieloCompleto(root, oscuro) {

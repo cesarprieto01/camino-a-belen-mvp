@@ -834,7 +834,7 @@ export function rateRow(root, n, extra) {
     stars.slice(0, i + 1).forEach((s, j) => { s.style.animation = 'none'; void s.offsetWidth; s.style.animation = `pop .35s ${j * .04}s cubic-bezier(.2,.9,.3,1.4) both`; });
   }));
   // sitio: encima del subtítulo (si se ve) o del botón principal; Teodoro se achica/sube lo justo para no montarse
-  const btn = [...root.children].find(el => el.tagName === 'A' && /^(¡A jugar!|Ir al juego sorpresa|Volver al camino|Compartir mi experiencia)$/.test(el.textContent.trim()));
+  const btn = [...root.children].find(el => el.tagName === 'A' && /^(¡A jugar!|Ir al juego sorpresa|Volver al camino|Compartir desafío)$/.test(el.textContent.trim()));
   const sub = [...root.children].find(el => el.tagName === 'DIV' && /sobre el (video|reto|cuento) de hoy|juego sorpresa/.test(el.textContent) && el.style.display !== 'none');
   // sin subtítulo, el botón vuelve a su sitio de siempre (la fila llena el hueco que antes se cerraba subiéndolo)
   if (btn && !sub && btn.offsetTop < 676) btn.style.top = '676px';
