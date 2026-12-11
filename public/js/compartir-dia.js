@@ -117,6 +117,14 @@ register('compartirDia', {
   },
 });
 
+/** Abre la imagen para compartir del día; al cerrarla se vuelve a la pantalla de celebración (sin repetir el festejo). */
+export function abrirCompartir(n, tipo = 'contenido') {
+  const volver = cur && DE_PASO.has(cur.name) ? { name: cur.name, params: { ...cur.params, vuelta: true } } : null;
+  go('compartirDia', { day: n, tipo, volver }, 'push');
+}
+export const TXT_BOTON_COMPARTIR = 'Compartir mi experiencia';
+// la flecha de compartir del botón amarillo (del grosor del texto del botón)
+export const SVG_SUBIR = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 3v12M7 8l5-5 5 5"></path><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>';
 const SVG_COMPARTIR = '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"></path><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>';
 /** El ícono de compartir arriba a la derecha de una pantalla final (44 × 44, del mismo vidrio que la X).
  *  opts.tipo: 'contenido' | 'juego' | 'imprimible'; opts.top / opts.right: la fila de la X; opts.claro: blanco, para fondos claros. */
@@ -126,10 +134,7 @@ export function iconoCompartir(root, n, opts = {}) {
   b.type = 'button'; b.className = 'cd-icono' + (opts.claro ? ' cd-icono-claro' : ''); b.setAttribute('aria-label', TXT.boton); b.innerHTML = SVG_COMPARTIR; b.dataset.bound = '1';
   b.style.top = `${opts.top ?? 79}px`;
   if (opts.right != null) b.style.right = `${opts.right}px`;
-  b.addEventListener('click', () => {
-    const volver = cur && DE_PASO.has(cur.name) ? { name: cur.name, params: { ...cur.params, vuelta: true } } : null;
-    go('compartirDia', { day: n, tipo: opts.tipo || 'contenido', volver }, 'push');
-  });
+  b.addEventListener('click', () => abrirCompartir(n, opts.tipo));
   root.appendChild(b);
   return b;
 }

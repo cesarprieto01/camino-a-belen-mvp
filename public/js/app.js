@@ -34,7 +34,7 @@ const SECTION_OF = name => {
 };
 // Nombres cortos; la posición (y) sale de las notas del lienzo al arrancar
 const SECTIONS = [
-  [1, 'Antes del 29 de noviembre', 3380], [2, 'Un día normal', 6128], [3, 'Día de ruleta', 9148], [4, 'Juegos sorpresa', 12838],
+  [1, 'Antes del 29 de noviembre', 3380], [2, 'Un día normal', 6128], [3, 'Día de ruleta', 9148], [4, 'Juegos', 12838],
   [5, 'La energía de Teodoro', 15586], [6, 'Dónde vive el Adviento', 18366], [7, 'Durante el camino', 22360], [8, 'Nochebuena y después', 28655],
 ];
 const syncSections = () => sections().forEach(s => { const row = SECTIONS.find(r => r[0] === s.n); if (row) row[2] = s.y; });
@@ -94,9 +94,6 @@ const REC = [
   { sec: 3, t: 'Premio dorado: cuarto de Adviento', mira: 'Día 11 (forzado) · cae en la dorada: el cuarto de Adviento (pesebre en la ventana y la corona); en el tab Teodoro, el cuarto nuevo', run: day(11, 10, { forzarPremio: 'fondo', theoboxAdviento: false }), go: 'mapa', covers: ['S-09-Premio-cuarto', 'V3-Teodoro-nazaret'] },
   { sec: 3, t: 'Premio: traje de Natividad', mira: 'Día 18 (forzado) · el traje de Natividad (tocado y túnica de pastor); Teodoro se lo pone', run: day(18, 17, { forzarPremio: 'natividad', theoboxAdviento: false }), go: 'mapa', covers: [] },
   { sec: 3, t: 'Mala racha', mira: 'Día 24 · las ruletas 2 y 3 solo dieron panes: esta asegura un premio que le falte (el cuarto o el traje de Natividad)', run: () => { day(24, 23, { theoboxAdviento: false })(); S.ruletas[18] = 'panes'; S.prendas = ['adviento']; S.traje = 'adviento'; S.sinPremio = 2; save(); }, go: 'mapa', covers: [] },
-  { sec: 4, t: 'Memorama', mira: 'Día 3 · tras la trivia: «Hoy toca Memorama»', run: day(3, 2), go: 'mapa', covers: ['V2-Trivia-fin-sorpresa-claro', 'V2-Memorama-reglas-claro', 'V2-Memorama-claro', 'V2-Memorama-fin-claro'] },
-  { sec: 4, t: 'Adivinanza', mira: 'Día 6 (sin trivia) · tras la historia: «Hoy toca Adivinanza» · toca el reloj para ver «se acabó el tiempo»', run: day(6, 5), go: 'mapa', covers: ['V2-Trivia-fin-sorpresa-adivinanza-claro', 'V2-Adivinanza-intro-claro', 'V2-Adivinanza-claro', 'V2-Adivinanza-tiempo-claro', 'V2-Adivinanza-fin-claro'] },
-  { sec: 4, t: 'Desafío en familia', mira: 'Día 9 · «Hoy toca Desafío» · sacar otra carta (Avemaría) · ¡lo hicimos!', run: day(9, 8), go: 'mapa', covers: ['V2-Trivia-fin-sorpresa-desafio-claro', 'V2-Desafio-intro-claro', 'V2-Desafio-claro', 'V2-Desafio-carta2-claro', 'V2-Desafio-fin-claro'] },
   { sec: 4, t: 'Teodoro dice', mira: 'Día 7 · juego en familia: portada, 3 pasos, órdenes (una de cada tres con truco) y «¡Ganaron todos!»', run: day(7, 6), go: 'mapa', covers: ['J-teodoro-intro', 'J-teodoro-paso1', 'J-teodoro-paso2', 'J-teodoro-paso3', 'J-teodoro-carta', 'J-teodoro-especial', 'J-teodoro-fin'] },
   { sec: 4, t: 'Teléfono roto', mira: 'Día 14 · mantén la carta para ver la palabra de la Biblia; suéltala para taparla', run: day(14, 13), go: 'mapa', covers: ['J-telefono-intro', 'J-telefono-paso1', 'J-telefono-paso2', 'J-telefono-paso3', 'J-telefono-carta', 'J-telefono-ver', 'J-telefono-fin'] },
   { sec: 4, t: 'Busquen la estrella', mira: 'Día 21 · mantén la carta para ver el escondite · «¡La encontraron!» · luego el Memorama', run: day(21, 20), go: 'mapa', covers: ['J-estrella-intro', 'J-estrella-paso1', 'J-estrella-paso2', 'J-estrella-paso3', 'J-estrella-carta', 'J-estrella-ver', 'J-estrella-especial', 'J-estrella-fin'] },
@@ -140,7 +137,7 @@ const DECISIONES = [
   'Misiones Diarias: «Mundos» va primera del 29 nov al 26 dic y queda «✓ Hecha» al terminar el día. Abre Mundos desde Hoy; atrás vuelve a Hoy.',
   'Sin mascota (panel: «Sin mascota»): la barra no trae la pestaña Teodoro y todo lo que llevaba a Teodoro lleva a Hoy.',
   'La barra de pestañas es siempre la del design system de Theo (tabbar.js): clara, ilustrada y la misma en todas las pantallas, también en modo oscuro.',
-  'Los días 18 y 24 tienen ruleta (en el mapa) y juego sorpresa (al final de la trivia): la regla «cada 3 días, y así sigue» cae en días de ruleta.',
+  'Juegos sorpresa apagados en Adviento (11-dic): ningún día abre Memorama, Adivinanza ni Desafío al terminar.',
   'Títulos de la hoja de energía por nivel (dormido, durmiéndose, cansadito, tranquilo, travieso, feliz): el lienzo solo trae el de 5 de 5.',
   'Escena de Teodoro en las 3 piezas del camino (destacado y pieza grande de Hoy, tab Teodoro) según los días sin caminar, de la fiesta a una tragedia chistosa que termina congelado: 0 felicidad explosiva · 1 ¡vamos a la aventura! · 2 listo para salir · 3 café tipo Mona Lisa · 4 impaciente · 5 desesperado (pila en 0) · 6 telaraña · 7 musgo · 8 ventisca · 9 carámbanos · 10 bloque glacial. «Reactivado» la primera vez que la pila sube. Día y noche según el tema. En el mapa Teodoro no cambia.',
   'Plan (US y LATAM igual): el reto es de pago con Theo Premium o el Pase de Adviento (US$19,99, pago único hasta el 6 de enero). Free tiene gratis los días 0 y 1 y dos ganchos por semana, domingo y miércoles: 0, 1, 4, 8, 11, 15, 18, 22, 25 y 26.',
@@ -149,7 +146,7 @@ const DECISIONES = [
   'El Desafío abierto desde el hub del reto no da panes extra: se ganan al marcar «¡Lo hicimos!» en el hub.',
   'Repetir la trivia de un día pasado: si mejora las estrellas gana +10 panes; si no, solo cuenta como práctica.',
   'Al terminar la trivia, Teodoro camina en el mapa al día siguiente y luego aparece «Mañana seguimos».',
-  'Solo los días 1, 2, 3, 4, 9, 11, 17, 18 y 24 tienen trivia (cronograma de contenido). Los demás se completan con la historia, sin estrellas; si toca sorpresa (6, 12, 15, 21) se abre al terminar la historia.',
+  'Solo los días 1, 2, 3, 4, 9, 11, 17, 18 y 24 tienen trivia (cronograma de contenido). Los demás se completan con la historia, sin estrellas.',
   'Trivia: 5 preguntas por día, todas con 4 respuestas; revisión pastoral hecha (exactitud bíblica, una sola respuesta válida, lenguaje para 5–8 años). Falta la aprobación final del equipo de contenido.',
   'Estrellas: 5 de 5 = 3 estrellas · 3 o 4 = 2 · menos = 1. Solo cuenta el primer intento de cada pregunta.',
   'Ruleta (12-nov): 8 casillas: la dorada es el cuarto de Adviento (fondo para el cuarto de Teodoro), el traje de Adviento, el traje de Natividad, 4 de 20 panes y «otra oportunidad». Reemplazan al gorro rojo, la bufanda, el bolso y el cuarto de Nazaret. Con la TheoBox en Adviento prendida (panel › Ajustes, apagada por defecto) la dorada vuelve a ser la TheoBox y el cuarto toma el lugar de «otra oportunidad».',
@@ -377,10 +374,10 @@ function render() {
       + fila('Zonas seguras', sw('zonas', S.zonas, 'Zonas seguras')),
       'iPhone 15 y 16: isla de 126 × 37 pt a 11 pt del borde · zona segura de 59 pt arriba y 34 abajo')}
     ${plegable('aj-reglas', 'Reglas que usa el MVP', `<ul class="p-list">
-      <li><b>Panes</b><small>Contenido +${RULES.panes.contenidoPremium} premium / +${RULES.panes.contenidoFree} free · trivia +${RULES.panes.trivia} · sorpresa +${RULES.panes.sorpresa} · ruleta ${RULES.panes.ruleta}</small></li>
+      <li><b>Panes</b><small>Contenido +${RULES.panes.contenidoPremium} premium / +${RULES.panes.contenidoFree} free · trivia +${RULES.panes.trivia} · ruleta ${RULES.panes.ruleta}</small></li>
       <li><b>Batería</b><small>Cada noche baja una rayita · terminar el día la llena · nunca bloquea</small></li>
       <li><b>Ruleta</b><small>Días ${RULES.ruleta.join(', ')} · al tocarla en el mapa</small></li>
-      <li><b>Sorpresa</b><small>${Object.entries(RULES.sorpresa).map(([d, g]) => `día ${d} ${g}`).join(' · ')} · nunca el mismo día que la ruleta</small></li>
+      <li><b>Sorpresa</b><small>${Object.keys(RULES.sorpresa).length ? Object.entries(RULES.sorpresa).map(([d, g]) => `día ${d} ${g}`).join(' · ') : 'Apagada en Adviento'}</small></li>
       <li><b>Atrasado y regreso</b><small>Puede hacer varios días seguidos hasta alcanzar hoy · regreso tras ${RULES.regresoDias}+ días sin caminar</small></li>
     </ul>`)}`;
   }

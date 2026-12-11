@@ -7,7 +7,7 @@ import { teoDice, sonido, motivo, agacha, levanta, retener, soltarTrasVoz, preca
 import { rateRow } from './games.js';
 import { celebrar, pensar, SALUDA, CELEBRA } from './teo-anim.js';
 import { tarjetaInicio } from './theobox.js';
-import { iconoCompartir } from './compartir-dia.js';
+import { iconoCompartir, abrirCompartir, TXT_BOTON_COMPARTIR, SVG_SUBIR } from './compartir-dia.js';
 import { abrirCarta, trasCuento, estadoCarta, diasPendientes, precargarCarta } from './carta.js';
 import { deslizarCamino, deslizarAntes, cardPapas, mercado, semanaCompleta, juegoActivo, ruletaActual } from './tbjuego.js';
 
@@ -1425,11 +1425,15 @@ register('completado', {
     requestAnimationFrame(() => pensar(root)); // Teodoro con su mapa se mueve en bucle (Lottie), ya en su sitio final
     if (!p.vuelta) confetti(layer, 195, 260, 30);
     const cal = find(root, 'Califícanos'); if (cal) cal.style.display = 'none';
-    // compartir: ícono arriba a la derecha, a la altura de la X (Familiarity: donde iOS pone «Compartir»); la píldora de panes se corre a su izquierda
-    if (iconoCompartir(root, n, { top: 56, right: 14 }) && chip) chip.style.right = '66px';
+    // compartir ya no va en un ícono arriba (Rodri, 11-dic: se veía poco): es el botón amarillo de «Un paso más hacia Belén»
+    // y del fin de la trivia; los días con trivia se comparte después de jugarla
     if (chip) { chip.style.pointerEvents = 'none'; chip.removeAttribute('role'); }
     const out = () => go('mapa', {}, 'down', { replace: true });
-    on(root, 'Ahora no', out); on(root, 'Cerrar', out);
+    const fin = !hasTrivia(n) && !(RULES.sorpresa[n] && S.sorpresas[n] !== 'hecha'); // «Un paso más hacia Belén»: el día terminó aquí
+    const comparte = fin && n >= 1 && n <= 26;
+    const alCamino = () => go('mapa', { thenCerrado: true }, 'down', { replace: true });
+    if (!comparte) on(root, 'Ahora no', out);
+    on(root, 'Cerrar', comparte ? alCamino : out);
     // calificar el video o la canción (no el reto): fila discreta sobre el botón
     if (hasTrivia(n)) { on(root, '¡A jugar!', () => { teoDice('empezar'); go('trivia', { day: n }, 'push', { replace: true }); }); if (!usaHub(n)) rateRow(root, n); return; }
     // día sin trivia: el día ya quedó completo; si toca sorpresa se abre aquí, si no, Teodoro camina en el mapa
@@ -1440,12 +1444,19 @@ register('completado', {
     if (sub) { if (sorpresa) sub.textContent = 'Un juego sorpresa para hoy'; else sub.style.display = 'none'; }
     if (!sorpresa) { if (q) q.style.display = 'none'; $$(root, '[style*="rotate(-12deg)"], [style*="rotate(12deg)"]').forEach(c => { c.style.display = 'none'; }); }
     const btn = find(root, '¡A jugar!');
-    if (btn) { setText(btn, '¡A jugar!', sorpresa ? 'Ir al juego sorpresa' : 'Volver al camino'); on(root, btn, () => sorpresa ? openSorpresa(n) : go('mapa', { thenCerrado: true }, 'down', { replace: true })); }
+    if (btn && sorpresa) { setText(btn, '¡A jugar!', 'Ir al juego sorpresa'); on(root, btn, () => openSorpresa(n)); }
+    else if (btn && comparte) {
+      // una sola acción principal, compartir (Rodri, 11-dic); «Volver al camino» debajo, con borde, en el sitio de «Ahora no»
+      btn.removeAttribute('href'); btn.innerHTML = SVG_SUBIR + TXT_BOTON_COMPARTIR; btn.style.fontSize = '21px';
+      on(root, btn, () => abrirCompartir(n, 'contenido'));
+      const no = find(root, 'Ahora no');
+      if (no) { no.removeAttribute('href'); no.textContent = 'Volver al camino'; no.dataset.back = '1'; on(root, no, alCamino); }
+    } else if (btn) { setText(btn, '¡A jugar!', 'Volver al camino'); on(root, btn, alCamino); }
     if (!sorpresa) {
-      const no = find(root, 'Ahora no'); if (no) no.style.display = 'none';
+      const no = find(root, 'Ahora no'); if (no && !comparte) no.style.display = 'none';
       // sin subtítulo ni segunda fila: Teodoro baja un poco y el botón sube, para que no quede un hueco
       const teo = $$(root, 'img').find(i => i.src.includes(IMG.tPregunta)); if (teo) teo.style.top = parseFloat(teo.style.top) + 40 + 'px';
-      if (btn) btn.style.top = '636px';
+      if (btn && !comparte) btn.style.top = '636px';
     }
     if (!usaHub(n)) rateRow(root, n);
   },
